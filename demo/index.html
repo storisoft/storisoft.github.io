@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Storisoft Lookbook — Luxury Editorial Prototype</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .studio-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 22px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .serif-title {
+      font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      letter-spacing: -0.025em;
+    }
+
+    .studio-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px 18px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted-foreground);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    .ctrl-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 160ms ease;
+    }
+
+    .ctrl-pill:hover {
+      border-color: var(--primary);
+    }
+
+    .ctrl-pill[aria-pressed="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 160ms ease;
+    }
+
+    .ctrl-btn:hover { border-color: var(--primary); }
+    .ctrl-btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+    .ctrl-btn-danger { color: #b91c1c; border-color: #fecaca; }
+
+    .studio-select, .studio-input {
+      width: 100%;
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 13px;
+    }
+
+    /* Cart Badge Spring Pop */
+    .cart-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      font-variant-numeric: tabular-nums;
+      transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 220ms ease, color 220ms ease;
+    }
+    .cart-pill[data-pop="true"] {
+      transform: scale(1.18);
+      background: #0f5132;
+      border-color: #0f5132;
+      color: #ffffff;
+    }
+
+    /* Luxury Storefront Gallery Stage */
+    .slb-root {
+      --slb-accent: #171614;
+      --slb-accent-fg: #faf9f6;
+      --slb-bg: #f7f5f0;
+      --slb-card: #ffffff;
+      --slb-border: rgb(23 22 20 / 0.09);
+      --slb-border-strong: rgb(23 22 20 / 0.22);
+      --slb-text: #171614;
+      --slb-muted: #6e6960;
+      --slb-emerald: #0f5132;
+      color: var(--slb-text);
+    }
+
+    .slb-root *, .slb-root *::before, .slb-root *::after {
+      box-sizing: border-box;
+    }
+
+    .gallery-well {
+      background: #efece6;
+      border: 1px solid rgb(23 22 20 / 0.08);
+      border-radius: 20px;
+      padding: 26px;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    .sf-frame {
+      position: relative;
+      width: 100%;
+      background: #f7f5f0;
+      border-radius: 22px;
+      padding: 26px;
+      border: 1px solid rgb(23 22 20 / 0.07);
+      box-shadow: 0 28px 70px rgb(24 20 14 / 0.12);
+      transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1), max-width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sf-frame[data-vp="desktop"] { max-width: 100%; }
+    .sf-frame[data-vp="tablet"] { width: 840px; max-width: 100%; }
+    .sf-frame[data-vp="mobile"] {
+      width: 390px;
+      max-width: 100%;
+      padding: 10px;
+      border-radius: 34px;
+      background: #141312;
+      border-color: #2c2926;
+      box-shadow: 0 30px 70px rgb(15 12 8 / 0.34);
+    }
+    .sf-frame[data-vp="foldable"] {
+      width: 320px;
+      max-width: 100%;
+      padding: 8px;
+      border-radius: 26px;
+      background: #1d1b19;
+      border-color: #36322e;
+      box-shadow: 0 28px 60px rgb(15 12 8 / 0.34);
+    }
+
+    .sf-screen {
+      position: relative;
+      background: #f7f5f0;
+      border-radius: 0;
+      overflow: visible;
+    }
+
+    .sf-frame[data-vp="mobile"] .sf-screen,
+    .sf-frame[data-vp="foldable"] .sf-screen {
+      padding: 16px 14px 18px;
+      min-height: 590px;
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sf-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--slb-muted);
+      margin: 0 0 6px;
+    }
+
+    .sf-heading {
+      margin: 0;
+      font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      color: var(--slb-text);
+    }
+
+    .sf-frame[data-vp="mobile"] .sf-heading,
+    .sf-frame[data-vp="foldable"] .sf-heading {
+      font-size: 21px;
+    }
+
+    .sf-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .sf-frame[data-vp="mobile"] .sf-header-row,
+    .sf-frame[data-vp="foldable"] .sf-header-row {
+      margin-bottom: 2px;
+    }
+
+    .sf-art-badge {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--slb-muted);
+      background: rgb(255 255 255 / 0.72);
+      border: 1px solid var(--slb-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .sf-split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(292px, 0.88fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .sf-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #e9e4db;
+      box-shadow: 0 18px 46px rgb(24 20 14 / 0.12);
+      transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), filter 320ms ease;
+    }
+
+    .sf-stage[data-recede="true"] {
+      transform: scale(0.965);
+      filter: brightness(0.92);
+    }
+
+    .sf-stage-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      transition: opacity 420ms ease, transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Radial Spotlight Vignette */
+    .sf-spotlight {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      background: radial-gradient(
+        circle 155px at var(--spot-x, 50%) var(--spot-y, 50%),
+        rgb(255 255 255 / 0.06) 0%,
+        rgb(18 16 13 / 0.08) 46%,
+        rgb(18 16 13 / 0.42) 100%
+      );
+      transition: opacity 320ms ease;
+    }
+
+    .sf-stage[data-spotlight="true"] .sf-spotlight {
+      opacity: 1;
+    }
+
+    /* Magnetic Editorial Hotspot Pin */
+    .sf-pin {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      transform: translate(calc(-50% + var(--mx, 0px)), calc(-50% + var(--my, 0px)));
+      width: 34px;
+      height: 34px;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      z-index: 4;
+      transition:
+        left 520ms cubic-bezier(0.22, 1, 0.36, 1),
+        top 520ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .sf-pin::after {
+      content: "";
+      position: absolute;
+      inset: -9px;
+    }
+
+    .sf-pin:hover { z-index: 6; }
+    .sf-pin:hover .sf-pin-dot { transform: scale(1.16); }
+    .sf-pin:active .sf-pin-dot { transform: scale(0.92); }
+
+    .sf-pin-dot {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: rgb(255 255 255 / 0.88);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgb(255 255 255 / 0.96);
+      box-shadow: 0 8px 22px rgb(16 14 10 / 0.32), inset 0 0 0 1px rgb(23 22 20 / 0.08);
+      display: grid;
+      place-items: center;
+      color: #171614;
+      font-size: 11px;
+      font-weight: 700;
+      transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 200ms ease, color 200ms ease;
+    }
+
+    .slb-root[data-pin-style="pulse_dot"] .sf-pin-dot::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #171614;
+      transition: background-color 200ms ease;
+    }
+
+    .slb-root[data-pin-style="minimal_ring"] .sf-pin-dot {
+      width: 26px;
+      height: 26px;
+      background: rgb(255 255 255 / 0.2);
+      border: 2px solid #ffffff;
+      backdrop-filter: blur(6px);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .slb-root[data-pin-style="pulse_dot"] .sf-pin-dot::after {
+        content: "";
+        position: absolute;
+        inset: -6px;
+        border-radius: 999px;
+        border: 1.5px solid rgb(255 255 255 / 0.9);
+        animation: sf-breathe 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        pointer-events: none;
+      }
+      .sf-pin[data-active="true"] .sf-pin-dot::after {
+        animation: sf-sonar 680ms cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+      }
+    }
+
+    @keyframes sf-breathe {
+      0% { transform: scale(0.84); opacity: 0.9; }
+      70% { transform: scale(1.65); opacity: 0; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+
+    @keyframes sf-sonar {
+      0% { transform: scale(0.95); opacity: 0.95; border-color: #ffffff; }
+      100% { transform: scale(2.35); opacity: 0; border-color: #ffffff; }
+    }
+
+    .sf-pin[data-active="true"] .sf-pin-dot {
+      background: #171614;
+      border-color: #ffffff;
+      color: #ffffff;
+      transform: scale(1.16);
+    }
+
+    .slb-root[data-pin-style="pulse_dot"] .sf-pin[data-active="true"] .sf-pin-dot::before {
+      background: #ffffff;
+    }
+
+    /* Whisper Price Pill on Hover */
+    .sf-whisper {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 10px);
+      transform: translate(-50%, 6px) scale(0.9);
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgb(23 22 20 / 0.9);
+      color: #faf9f6;
+      backdrop-filter: blur(8px);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      box-shadow: 0 10px 24px rgb(0 0 0 / 0.25);
+      transition: opacity 180ms ease, transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .sf-pin:hover .sf-whisper,
+    .sf-pin:focus-visible .sf-whisper {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+    .sf-pin[data-active="true"] .sf-whisper { opacity: 0; }
+
+    /* Side Rail */
+    .sf-rail {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .sf-rail-title {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--slb-muted);
+    }
+
+    .sf-rail-card {
+      border: 1px solid var(--slb-border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 200ms ease, box-shadow 240ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sf-rail-card:hover {
+      border-color: var(--slb-border-strong);
+      transform: translateY(-1px);
+    }
+
+    .sf-rail-card[data-active="true"] {
+      border-color: #171614;
+      box-shadow: 0 16px 36px rgb(24 20 14 / 0.1);
+      transform: translateY(0);
+    }
+
+    .sf-row-btn {
+      appearance: none;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--slb-text);
+    }
+
+    .sf-thumb {
+      width: 60px;
+      height: 60px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #f4f2ed;
+      border: 1px solid var(--slb-border);
+      flex-shrink: 0;
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sf-rail-card:hover .sf-thumb {
+      transform: scale(1.04);
+    }
+
+    .sf-idx-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--slb-muted);
+      margin-bottom: 2px;
+    }
+
+    .sf-detail {
+      border-top: 1px solid var(--slb-border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: sf-fade-up 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes sf-fade-up {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tactile Material Swatches */
+    .sf-swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sf-swatch-btn {
+      appearance: none;
+      border: 1px solid var(--slb-border);
+      background: #faf9f6;
+      color: var(--slb-text);
+      border-radius: 999px;
+      padding: 4px 10px 4px 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .sf-swatch-btn[data-selected="true"] {
+      border-color: #171614;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgb(23 22 20 / 0.08);
+    }
+
+    .sf-swatch-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      border: 1px solid rgb(0 0 0 / 0.16);
+      flex-shrink: 0;
+    }
+
+    .sf-btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .sf-frame[data-vp="foldable"] .sf-btn-row {
+      flex-direction: column;
+    }
+
+    .sf-btn-primary, .sf-btn-secondary {
+      appearance: none;
+      border-radius: 999px;
+      min-height: 40px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 200ms ease, border-color 200ms ease, transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 140ms ease;
+    }
+
+    .sf-btn-primary {
+      flex: 1 1 auto;
+      background: #171614;
+      border: 1px solid #171614;
+      color: #faf9f6;
+    }
+    .sf-btn-primary:hover:not(:disabled) { opacity: 0.9; }
+    .sf-btn-primary:active:not(:disabled) { transform: scale(0.96); }
+    .sf-btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .sf-btn-primary[data-state="added"] {
+      background: #0f5132;
+      border-color: #0f5132;
+    }
+
+    .sf-btn-secondary {
+      background: #ffffff;
+      border: 1px solid var(--slb-border-strong);
+      color: #171614;
+    }
+    .sf-btn-secondary:hover { background: #f7f5f0; }
+
+    /* Floating Popover */
+    .sf-popover {
+      position: absolute;
+      z-index: 7;
+      width: min(306px, calc(54% - 12px));
+      background: rgb(255 255 255 / 0.95);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--slb-border);
+      border-radius: 18px;
+      box-shadow: 0 24px 60px rgb(20 18 14 / 0.22);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      animation: sf-pop-in 260ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+    }
+
+    @keyframes sf-pop-in {
+      from { opacity: 0; transform: translateY(8px) scale(0.94); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Mobile Snap Strip & Bottom Sheet */
+    .sf-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 4px;
+    }
+
+    .sf-strip-item {
+      appearance: none;
+      flex: 0 0 82%;
+      scroll-snap-align: start;
+      border: 1px solid var(--slb-border);
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+      color: #171614;
+    }
+
+    .sf-strip-item[data-active="true"] {
+      border-color: #171614;
+      box-shadow: 0 6px 18px rgb(24 20 14 / 0.08);
+    }
+
+    .sf-scrim {
+      position: absolute;
+      inset: 0;
+      background: rgb(18 16 13 / 0.42);
+      z-index: 5;
+      animation: sf-scrim-in 220ms ease both;
+    }
+
+    @keyframes sf-scrim-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .sf-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 6;
+      background: #ffffff;
+      border-radius: 22px 22px 0 0;
+      padding: 10px 16px 18px;
+      box-shadow: 0 -16px 46px rgb(20 18 14 / 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: sf-sheet-up 320ms cubic-bezier(0.22, 1.12, 0.36, 1) both;
+    }
+
+    @keyframes sf-sheet-up {
+      from { opacity: 0; transform: translateY(48px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sf-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgb(23 22 20 / 0.16);
+      margin: 0 auto;
+    }
+
+    .sf-close {
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid var(--slb-border);
+      background: #ffffff;
+      color: #171614;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Fly-to-Bag Flying Thumbnail */
+    .fly-thumb {
+      position: fixed;
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 2px solid #ffffff;
+      box-shadow: 0 10px 24px rgb(0 0 0 / 0.28);
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 620ms ease;
+    }
+
+    /* Admin Editor */
+    .admin-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.9fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .admin-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    .admin-frame {
+      position: relative;
+      width: 100%;
+      margin: 0 auto;
+      transition: max-width 240ms ease;
+    }
+    .admin-frame[data-vp="desktop"] { max-width: 100%; }
+    .admin-frame[data-vp="mobile"] {
+      max-width: 390px;
+      border: 8px solid #141312;
+      border-radius: 28px;
+      overflow: hidden;
+      background: #141312;
+    }
+    .admin-frame[data-vp="foldable"] {
+      max-width: 320px;
+      border: 6px solid #1d1b19;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #1d1b19;
+    }
+    .admin-canvas {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #e9e4db;
+      border-radius: 12px;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .admin-canvas img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    .admin-pin {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      transform: translate(-50%, -50%);
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      background: #171614;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: grab;
+      z-index: 3;
+      box-shadow: 0 6px 16px rgb(16 14 10 / 0.36);
+    }
+    .admin-pin[data-selected="true"] {
+      background: #0f5132;
+      transform: translate(-50%, -50%) scale(1.16);
+      z-index: 4;
+    }
+    .admin-pin[data-overlap="true"] {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgb(245 158 11 / 0.55), 0 6px 16px rgb(16 14 10 / 0.36);
+    }
+
+    .toast-bar {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      background: #171614;
+      color: #faf9f6;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: 999px;
+      box-shadow: 0 12px 30px rgb(15 12 8 / 0.28);
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .toast-bar[data-show="true"] {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+<style>
+  :root {
+    --background: #f6f8fa;
+    --content: #ffffff;
+    --card: #ffffff;
+    --sidebar: #f1f5f9;
+    --card-border: #e2e8f0;
+    --border: #cbd5e1;
+    --foreground: #0f172a;
+    --muted-foreground: #475569;
+    --placeholder: #94a3b8;
+    --primary: #0f172a;
+    --primary-foreground: #ffffff;
+    --accent: #008060;
+  }
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .slb-top-nav {
+    position: sticky;
+    top: 0;
+    z-index: 9999;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-size: 12px;
+  }
+  .slb-top-nav strong { color: #ffffff; margin-right: 6px; }
+  .slb-top-nav a {
+    color: #cbd5e1;
+    text-decoration: none;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .slb-top-nav a[data-active="true"] {
+    background: #0f5132;
+    color: #ffffff;
+  }
+</style></head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0"><nav class="slb-top-nav"><strong>Storisoft Lookbook Demo</strong><a href="./" data-active="true">Prototype Studio</a><a href="./widget.html" data-active="false">OS 2.0 Storefront Widget</a></nav>
+  <div class="studio-shell">
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#0f5132] shrink-0"></span>
+          <h1 class="serif-title text-xl font-medium m-0">Storisoft Lookbook — Atelier Edition</h1>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1 m-0">
+          Compare Photorealistic vs Editorial Illustration, hover pins for magnetic whisper tags, click for spotlight focus &amp; fly-to-bag cart motion.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <div class="flex gap-1.5" role="tablist" aria-label="Prototype mode">
+          <button type="button" id="tabStorefront" class="tab-btn" role="tab" aria-selected="true">Storefront Experience</button>
+          <button type="button" id="tabAdmin" class="tab-btn" role="tab" aria-selected="false">Admin Dual-Pin Editor</button>
+        </div>
+        <span id="studioCartBadge" class="cart-pill">Bag · 0</span>
+      </div>
+    </header>
+
+    <!-- Storefront Panel -->
+    <section id="panelStorefront" class="flex flex-col gap-3">
+      <div class="studio-card flex flex-wrap items-center gap-x-5 gap-y-2.5">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">Visual Style</span>
+          <button type="button" class="ctrl-pill" data-scene="photo" aria-pressed="true">실사 · Photo</button>
+          <button type="button" class="ctrl-pill" data-scene="illustration" aria-pressed="false">일러스트 · Gouache</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">Viewport</span>
+          <button type="button" class="ctrl-pill" data-sf-vp="desktop" aria-pressed="true">Desktop</button>
+          <button type="button" class="ctrl-pill" data-sf-vp="tablet" aria-pressed="false">Tablet 840</button>
+          <button type="button" class="ctrl-pill" data-sf-vp="mobile" aria-pressed="false">Mobile 390</button>
+          <button type="button" class="ctrl-pill" data-sf-vp="foldable" aria-pressed="false">Foldable 320</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">Layout</span>
+          <button type="button" class="ctrl-pill" data-sf-layout="adaptive" aria-pressed="true">Split Rail</button>
+          <button type="button" class="ctrl-pill" data-sf-layout="popover" aria-pressed="false">Floating Popover</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">Pin</span>
+          <button type="button" class="ctrl-pill" data-sf-pin="pulse_dot" aria-pressed="true">Pulse</button>
+          <button type="button" class="ctrl-pill" data-sf-pin="numbered" aria-pressed="false">Number</button>
+          <button type="button" class="ctrl-pill" data-sf-pin="minimal_ring" aria-pressed="false">Ring</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">i18n</span>
+          <button type="button" class="ctrl-pill" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="ctrl-pill" data-lang="de" aria-pressed="false">DE</button>
+          <button type="button" class="ctrl-pill" data-lang="fr" aria-pressed="false">FR</button>
+          <button type="button" class="ctrl-pill" data-lang="ja" aria-pressed="false">JA</button>
+        </div>
+      </div>
+
+      <div class="gallery-well">
+        <div id="sfMount" class="slb-root w-full flex justify-center"></div>
+      </div>
+    </section>
+
+    <!-- Admin Editor Panel -->
+    <section id="panelAdmin" class="hidden flex-col gap-3">
+      <div class="studio-card flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">Edit Viewport</span>
+            <button type="button" class="ctrl-pill" data-ad-vp="desktop" aria-pressed="true">Desktop</button>
+            <button type="button" class="ctrl-pill" data-ad-vp="mobile" aria-pressed="false">Mobile 390</button>
+            <button type="button" class="ctrl-pill" data-ad-vp="foldable" aria-pressed="false">Foldable 320</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">Visual Style</span>
+            <button type="button" class="ctrl-pill" data-scene="photo" aria-pressed="true">실사 · Photo</button>
+            <button type="button" class="ctrl-pill" data-scene="illustration" aria-pressed="false">일러스트 · Gouache</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="pinQuotaBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-[var(--background)] border border-[var(--border)]">3 / 3 pins (Free)</span>
+          <button type="button" id="toggleProBtn" class="ctrl-btn">Simulate Pro (Unlimited)</button>
+          <button type="button" id="copyCoordsBtn" class="ctrl-btn">Copy desktop → mobile</button>
+        </div>
+      </div>
+
+      <div id="overlapBanner" class="hidden studio-card border-amber-400 bg-amber-50 text-amber-900 text-xs font-semibold"></div>
+
+      <div class="admin-grid">
+        <div class="studio-card">
+          <p class="text-xs text-[var(--muted-foreground)] m-0 mb-3">
+            Click anywhere on the lookbook to place a pin. Drag smoothly to reposition, or focus a pin and nudge with Arrow keys (Shift + Arrow for 5%).
+          </p>
+          <div class="gallery-well">
+            <div id="adminFrame" class="admin-frame" data-vp="desktop">
+              <div id="adminCanvas" class="admin-canvas"></div>
+            </div>
+          </div>
+        </div>
+
+        <aside id="adminInspector" class="studio-card flex flex-col gap-3"></aside>
+      </div>
+    </section>
+  </div>
+
+  <div id="toastBar" class="toast-bar" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const SCENES = {
+        photo: {
+          url: "./samples/room-photo.jpg",
+          badge: "Architectural Photography",
+          eyebrow: "CURATED LIVING · 03 PIECES",
+        },
+        illustration: {
+          url: "./samples/room-illustration.jpg",
+          badge: "Editorial Gouache Illustration",
+          eyebrow: "ATELIER ILLUSTRATION · 03 PIECES",
+        },
+      };
+
+      const I18N = {
+        en: {
+          heading: "Morning Light Living Room",
+          itemsHeading: "Shop this scene",
+          add: "Add to bag",
+          adding: "Adding...",
+          added: "Added to bag",
+          soldOut: "Sold out",
+          view: "Details",
+          close: "Close",
+        },
+        de: {
+          heading: "Wohnzimmer im Morgenlicht",
+          itemsHeading: "Produkte in dieser Szene",
+          add: "In den Warenkorb",
+          adding: "Wird hinzugefügt...",
+          added: "Hinzugefügt",
+          soldOut: "Ausverkauft",
+          view: "Details",
+          close: "Schließen",
+        },
+        fr: {
+          heading: "Salon Lumière Matinale",
+          itemsHeading: "Pièces de cette scène",
+          add: "Ajouter au panier",
+          adding: "Ajout...",
+          added: "Ajouté",
+          soldOut: "Épuisé",
+          view: "Détails",
+          close: "Fermer",
+        },
+        ja: {
+          heading: "朝の光のリビングルーム",
+          itemsHeading: "この部屋のアイテム",
+          add: "カートに追加",
+          adding: "追加中...",
+          added: "追加しました",
+          soldOut: "売り切れ",
+          view: "詳細",
+          close: "閉じる",
+        },
+      };
+
+      const CATALOG = [
+        {
+          id: "sofa",
+          title: "Atelier Bouclé Curved Sofa",
+          short: "Bouclé Sofa",
+          image: "./samples/prod-sofa.jpg",
+          variants: [
+            { id: "1001", title: "Oatmeal Bouclé", color: "#e8e1d5", price: "$2,480", available: true },
+            { id: "1002", title: "Warm Sand Linen", color: "#d5c7b2", price: "$2,290", available: true },
+          ],
+        },
+        {
+          id: "table",
+          title: "Honed Travertine Plinth Table",
+          short: "Travertine Table",
+          image: "./samples/prod-table.jpg",
+          variants: [
+            { id: "2001", title: "Ivory Travertine", color: "#ddd3c2", price: "$890", available: true },
+            { id: "2002", title: "Smoked Limestone", color: "#a9a093", price: "$940", available: true },
+          ],
+        },
+        {
+          id: "lamp",
+          title: "Brushed Bronze Arc Floor Lamp",
+          short: "Arc Lamp",
+          image: "./samples/prod-lamp.jpg",
+          variants: [
+            { id: "3001", title: "Dark Bronze", color: "#4a3e35", price: "$540", available: true },
+            { id: "3002", title: "Aged Brass", color: "#b69864", price: "$580", available: false },
+          ],
+        },
+      ];
+
+      const state = {
+        tab: "storefront",
+        sfVp: "desktop",
+        sfLayout: "adaptive",
+        sfPin: "pulse_dot",
+        scene: "photo",
+        lang: "en",
+        activeIdx: 0,
+        sheetOpen: true,
+        cart: 0,
+        adVp: "desktop",
+        adSelected: 0,
+        isPro: false,
+        dragging: null,
+        selectedVars: {},
+        pinsByScene: {
+          photo: [
+            { productId: "sofa", dx: 34, dy: 63, mx: 28, my: 62 },
+            { productId: "table", dx: 59, dy: 78, mx: 57, my: 80 },
+            { productId: "lamp", dx: 68, dy: 30, mx: 71, my: 29 },
+          ],
+          illustration: [
+            { productId: "sofa", dx: 31, dy: 68, mx: 27, my: 68 },
+            { productId: "table", dx: 58, dy: 74, mx: 57, my: 75 },
+            { productId: "lamp", dx: 69, dy: 27, mx: 71, my: 26 },
+          ],
+        },
+      };
+
+      const toastBar = document.getElementById("toastBar");
+      const cartBadge = document.getElementById("studioCartBadge");
+      let toastTimer = null;
+      function toast(msg) {
+        toastBar.textContent = msg;
+        toastBar.dataset.show = "true";
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toastBar.dataset.show = "false"; }, 1900);
+      }
+
+      const clamp = (v) => Math.round(Math.min(98, Math.max(2, Number.isFinite(v) ? v : 50)) * 10) / 10;
+      const getProd = (id) => CATALOG.find((c) => c.id === id) || CATALOG[0];
+      const getVar = (prod) => prod.variants.find((v) => v.id === state.selectedVars[prod.id]) || prod.variants[0];
+      const getPins = () => state.pinsByScene[state.scene];
+
+      function detectOverlaps(pins, mode) {
+        const pairs = [];
+        for (let i = 0; i < pins.length; i++) {
+          const ax = mode === "desktop" ? pins[i].dx : pins[i].mx;
+          const ay = mode === "desktop" ? pins[i].dy : pins[i].my;
+          for (let j = i + 1; j < pins.length; j++) {
+            const bx = mode === "desktop" ? pins[j].dx : pins[j].mx;
+            const by = mode === "desktop" ? pins[j].dy : pins[j].my;
+            if (Math.hypot(ax - bx, ay - by) < 12) pairs.push([i + 1, j + 1]);
+          }
+        }
+        return pairs;
+      }
+
+      function flyToBag(sourceEl, imageSrc) {
+        if (!sourceEl || !cartBadge) return;
+        const from = sourceEl.getBoundingClientRect();
+        const to = cartBadge.getBoundingClientRect();
+        const fly = document.createElement("img");
+        fly.src = imageSrc;
+        fly.className = "fly-thumb";
+        fly.style.left = `${from.left + from.width / 2 - 22}px`;
+        fly.style.top = `${from.top + from.height / 2 - 22}px`;
+        document.body.appendChild(fly);
+        requestAnimationFrame(() => {
+          const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+          const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+          fly.style.transform = `translate(${dx}px, ${dy}px) scale(0.28) rotate(12deg)`;
+          fly.style.opacity = "0.2";
+        });
+        setTimeout(() => {
+          fly.remove();
+          cartBadge.dataset.pop = "true";
+          setTimeout(() => { cartBadge.dataset.pop = "false"; }, 340);
+        }, 560);
+      }
+
+      function buildPurchaseControls(prod, priceEl) {
+        const dict = I18N[state.lang];
+        const wrap = document.createElement("div");
+        wrap.className = "flex flex-col gap-2.5";
+        let cur = getVar(prod);
+
+        const cta = document.createElement("button");
+        cta.type = "button";
+        cta.className = "sf-btn-primary";
+        const sync = () => {
+          delete cta.dataset.state;
+          cta.disabled = !cur.available;
+          cta.textContent = cur.available ? `${dict.add} · ${cur.price}` : dict.soldOut;
+          if (priceEl) priceEl.textContent = cur.price;
+        };
+
+        if (prod.variants.length > 0) {
+          const swRow = document.createElement("div");
+          swRow.className = "sf-swatches";
+          prod.variants.forEach((v) => {
+            const sb = document.createElement("button");
+            sb.type = "button";
+            sb.className = "sf-swatch-btn";
+            sb.dataset.selected = String(v.id === cur.id);
+            const dot = document.createElement("span");
+            dot.className = "sf-swatch-dot";
+            dot.style.background = v.color;
+            sb.append(dot, document.createTextNode(v.title));
+            sb.addEventListener("click", () => {
+              state.selectedVars[prod.id] = v.id;
+              cur = v;
+              swRow.querySelectorAll(".sf-swatch-btn").forEach((n, idx) => {
+                n.dataset.selected = String(prod.variants[idx].id === cur.id);
+              });
+              sync();
+            });
+            swRow.appendChild(sb);
+          });
+          wrap.appendChild(swRow);
+        }
+
+        sync();
+        cta.addEventListener("click", () => {
+          if (!cur.available) return;
+          cta.disabled = true;
+          cta.textContent = dict.adding;
+          flyToBag(cta, prod.image);
+          setTimeout(() => {
+            state.cart += 1;
+            cartBadge.textContent = `Bag · ${state.cart}`;
+            cta.dataset.state = "added";
+            cta.textContent = `✓ ${dict.added}`;
+            toast(`${dict.added}: ${prod.title}`);
+            setTimeout(() => sync(), 1300);
+          }, 260);
+        });
+
+        const row = document.createElement("div");
+        row.className = "sf-btn-row";
+        row.appendChild(cta);
+        const view = document.createElement("button");
+        view.type = "button";
+        view.className = "sf-btn-secondary";
+        view.textContent = dict.view;
+        view.addEventListener("click", () => toast(`${prod.title} — ${cur.title}`));
+        row.appendChild(view);
+        wrap.appendChild(row);
+        return wrap;
+      }
+
+      function renderStorefront() {
+        const mount = document.getElementById("sfMount");
+        mount.replaceChildren();
+        mount.dataset.pinStyle = state.sfPin;
+
+        const dict = I18N[state.lang];
+        const sceneMeta = SCENES[state.scene];
+        const pins = getPins();
+        const compact = state.sfVp === "mobile" || state.sfVp === "foldable";
+        const useSplit = !compact && state.sfLayout === "adaptive";
+
+        const frame = document.createElement("div");
+        frame.className = "sf-frame";
+        frame.dataset.vp = state.sfVp;
+
+        const screen = document.createElement("div");
+        screen.className = "sf-screen";
+
+        const headRow = document.createElement("div");
+        headRow.className = "sf-header-row";
+        const hGroup = document.createElement("div");
+        const eyebrow = document.createElement("p");
+        eyebrow.className = "sf-eyebrow";
+        eyebrow.textContent = sceneMeta.eyebrow;
+        const heading = document.createElement("h2");
+        heading.className = "sf-heading";
+        heading.textContent = dict.heading;
+        hGroup.append(eyebrow, heading);
+        headRow.appendChild(hGroup);
+        if (!compact) {
+          const badge = document.createElement("span");
+          badge.className = "sf-art-badge";
+          badge.textContent = sceneMeta.badge;
+          headRow.appendChild(badge);
+        }
+        screen.appendChild(headRow);
+
+        const stage = document.createElement("div");
+        stage.className = "sf-stage";
+        if (compact && state.sheetOpen && state.activeIdx !== null) {
+          stage.dataset.recede = "true";
+        }
+
+        const img = document.createElement("img");
+        img.className = "sf-stage-img";
+        img.src = sceneMeta.url;
+        img.alt = dict.heading;
+        stage.appendChild(img);
+
+        const spotlight = document.createElement("div");
+        spotlight.className = "sf-spotlight";
+        if (state.activeIdx !== null && pins[state.activeIdx]) {
+          const ap = pins[state.activeIdx];
+          stage.style.setProperty("--spot-x", `${compact ? ap.mx : ap.dx}%`);
+          stage.style.setProperty("--spot-y", `${compact ? ap.my : ap.dy}%`);
+          stage.dataset.spotlight = "true";
+        }
+        stage.appendChild(spotlight);
+
+        pins.forEach((pin, idx) => {
+          const prod = getProd(pin.productId);
+          const cur = getVar(prod);
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "sf-pin";
+          b.dataset.active = state.activeIdx === idx ? "true" : "false";
+          b.style.setProperty("--x", `${compact ? pin.mx : pin.dx}%`);
+          b.style.setProperty("--y", `${compact ? pin.my : pin.dy}%`);
+          b.setAttribute("aria-label", `Pin ${idx + 1}: ${prod.title}`);
+
+          const dot = document.createElement("span");
+          dot.className = "sf-pin-dot";
+          if (state.sfPin === "numbered") dot.textContent = String(idx + 1);
+          b.appendChild(dot);
+
+          if (!compact) {
+            const whisper = document.createElement("span");
+            whisper.className = "sf-whisper";
+            whisper.textContent = `${cur.price} · ${prod.short}`;
+            b.appendChild(whisper);
+
+            b.addEventListener("pointermove", (ev) => {
+              if (ev.pointerType !== "mouse") return;
+              const r = b.getBoundingClientRect();
+              const dx = ((ev.clientX - (r.left + r.width / 2)) / r.width) * 10;
+              const dy = ((ev.clientY - (r.top + r.height / 2)) / r.height) * 10;
+              b.style.setProperty("--mx", `${Math.max(-5, Math.min(5, dx)).toFixed(1)}px`);
+              b.style.setProperty("--my", `${Math.max(-5, Math.min(5, dy)).toFixed(1)}px`);
+            });
+            b.addEventListener("pointerleave", () => {
+              b.style.setProperty("--mx", "0px");
+              b.style.setProperty("--my", "0px");
+            });
+          }
+
+          b.addEventListener("click", () => {
+            if (state.activeIdx === idx && (!compact || state.sheetOpen)) {
+              state.activeIdx = null;
+              state.sheetOpen = false;
+            } else {
+              state.activeIdx = idx;
+              state.sheetOpen = true;
+            }
+            renderStorefront();
+          });
+          stage.appendChild(b);
+        });
+
+        // Floating Popover (when Popover layout selected on wide screens)
+        if (!compact && !useSplit && state.activeIdx !== null && pins[state.activeIdx]) {
+          const pin = pins[state.activeIdx];
+          const prod = getProd(pin.productId);
+          const cur = getVar(prod);
+          const pop = document.createElement("div");
+          pop.className = "sf-popover";
+          if (pin.dx > 50) pop.style.right = `${Math.min(54, 100 - pin.dx + 4)}%`;
+          else pop.style.left = `${Math.min(54, pin.dx + 4)}%`;
+          pop.style.top = `${Math.max(6, Math.min(48, pin.dy - 14))}%`;
+
+          const head = document.createElement("div");
+          head.className = "flex items-start gap-3";
+          const th = document.createElement("img");
+          th.src = prod.image;
+          th.alt = prod.title;
+          th.className = "sf-thumb";
+          const info = document.createElement("div");
+          info.className = "flex-1 min-w-0";
+          const t = document.createElement("div");
+          t.style.cssText = "font-size:14px;font-weight:600;color:#171614;line-height:1.25;";
+          t.textContent = prod.title;
+          const p = document.createElement("div");
+          p.style.cssText = "font-size:13px;color:#6e6960;margin-top:3px;font-variant-numeric:tabular-nums;";
+          p.textContent = cur.price;
+          info.append(t, p);
+          const cls = document.createElement("button");
+          cls.type = "button";
+          cls.className = "sf-close";
+          cls.setAttribute("aria-label", dict.close);
+          cls.textContent = "×";
+          cls.addEventListener("click", () => { state.activeIdx = null; renderStorefront(); });
+          head.append(th, info, cls);
+          pop.append(head, buildPurchaseControls(prod, p));
+          stage.appendChild(pop);
+        }
+
+        if (useSplit) {
+          const grid = document.createElement("div");
+          grid.className = "sf-split-grid";
+          grid.appendChild(stage);
+
+          const rail = document.createElement("div");
+          rail.className = "sf-rail";
+          const rl = document.createElement("p");
+          rl.className = "sf-rail-title";
+          rl.textContent = dict.itemsHeading;
+          rail.appendChild(rl);
+
+          pins.forEach((pin, idx) => {
+            const prod = getProd(pin.productId);
+            const cur = getVar(prod);
+            const card = document.createElement("div");
+            card.className = "sf-rail-card";
+            card.dataset.active = state.activeIdx === idx ? "true" : "false";
+
+            const rowBtn = document.createElement("button");
+            rowBtn.type = "button";
+            rowBtn.className = "sf-row-btn";
+            const th = document.createElement("img");
+            th.src = prod.image;
+            th.alt = prod.title;
+            th.className = "sf-thumb";
+            const meta = document.createElement("div");
+            meta.className = "min-w-0 flex-1";
+            const idxTag = document.createElement("div");
+            idxTag.className = "sf-idx-tag";
+            idxTag.textContent = `0${idx + 1}`;
+            const t = document.createElement("div");
+            t.style.cssText = "font-size:13.5px;font-weight:600;color:#171614;line-height:1.25;";
+            t.textContent = prod.title;
+            const p = document.createElement("div");
+            p.style.cssText = "font-size:12.5px;color:#6e6960;margin-top:3px;font-variant-numeric:tabular-nums;";
+            p.textContent = cur.price;
+            meta.append(idxTag, t, p);
+            rowBtn.append(th, meta);
+            rowBtn.addEventListener("click", () => {
+              state.activeIdx = state.activeIdx === idx ? null : idx;
+              renderStorefront();
+            });
+            card.appendChild(rowBtn);
+
+            if (state.activeIdx === idx) {
+              const det = document.createElement("div");
+              det.className = "sf-detail";
+              det.appendChild(buildPurchaseControls(prod, p));
+              card.appendChild(det);
+            }
+            rail.appendChild(card);
+          });
+
+          grid.appendChild(rail);
+          screen.appendChild(grid);
+        } else {
+          screen.appendChild(stage);
+          if (compact) {
+            const rl = document.createElement("p");
+            rl.className = "sf-rail-title";
+            rl.textContent = dict.itemsHeading;
+            screen.appendChild(rl);
+
+            const strip = document.createElement("div");
+            strip.className = "sf-strip";
+            pins.forEach((pin, idx) => {
+              const prod = getProd(pin.productId);
+              const cur = getVar(prod);
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "sf-strip-item";
+              btn.dataset.active = state.activeIdx === idx ? "true" : "false";
+              const th = document.createElement("img");
+              th.src = prod.image;
+              th.alt = prod.title;
+              th.className = "sf-thumb";
+              th.style.width = "48px";
+              th.style.height = "48px";
+              const meta = document.createElement("div");
+              meta.className = "min-w-0 flex-1";
+              const t = document.createElement("div");
+              t.style.cssText = "font-size:13px;font-weight:600;color:#171614;line-height:1.25;";
+              t.textContent = prod.title;
+              const p = document.createElement("div");
+              p.style.cssText = "font-size:12px;color:#6e6960;margin-top:2px;font-variant-numeric:tabular-nums;";
+              p.textContent = cur.price;
+              meta.append(t, p);
+              btn.append(th, meta);
+              btn.addEventListener("click", () => {
+                state.activeIdx = idx;
+                state.sheetOpen = true;
+                renderStorefront();
+              });
+              strip.appendChild(btn);
+            });
+            screen.appendChild(strip);
+
+            if (state.sheetOpen && state.activeIdx !== null && pins[state.activeIdx]) {
+              const prod = getProd(pins[state.activeIdx].productId);
+              const cur = getVar(prod);
+              const scrim = document.createElement("div");
+              scrim.className = "sf-scrim";
+              scrim.addEventListener("click", () => { state.sheetOpen = false; renderStorefront(); });
+              screen.appendChild(scrim);
+
+              const sheet = document.createElement("div");
+              sheet.className = "sf-sheet";
+              const handle = document.createElement("div");
+              handle.className = "sf-handle";
+              sheet.appendChild(handle);
+              const head = document.createElement("div");
+              head.className = "flex items-start gap-3";
+              const th = document.createElement("img");
+              th.src = prod.image;
+              th.alt = prod.title;
+              th.className = "sf-thumb";
+              const info = document.createElement("div");
+              info.className = "flex-1 min-w-0";
+              const t = document.createElement("div");
+              t.style.cssText = "font-size:14.5px;font-weight:600;color:#171614;line-height:1.25;";
+              t.textContent = prod.title;
+              const p = document.createElement("div");
+              p.style.cssText = "font-size:13px;color:#6e6960;margin-top:3px;font-variant-numeric:tabular-nums;";
+              p.textContent = cur.price;
+              info.append(t, p);
+              const cls = document.createElement("button");
+              cls.type = "button";
+              cls.className = "sf-close";
+              cls.setAttribute("aria-label", dict.close);
+              cls.textContent = "×";
+              cls.addEventListener("click", () => { state.sheetOpen = false; renderStorefront(); });
+              head.append(th, info, cls);
+              sheet.append(head, buildPurchaseControls(prod, p));
+              screen.appendChild(sheet);
+            }
+          }
+        }
+
+        frame.appendChild(screen);
+        mount.appendChild(frame);
+      }
+
+      function renderAdmin() {
+        const pins = getPins();
+        const mode = state.adVp === "desktop" ? "desktop" : "mobile";
+        const sceneMeta = SCENES[state.scene];
+        const maxPins = state.isPro ? 10 : 3;
+
+        document.getElementById("pinQuotaBadge").textContent = state.isPro
+          ? `${pins.length} pins (Pro Unlimited)`
+          : `${pins.length} / 3 pins (Free)`;
+        document.getElementById("toggleProBtn").textContent = state.isPro
+          ? "Back to Free Limit (3)"
+          : "Simulate Pro (Unlimited)";
+
+        const overlaps = detectOverlaps(pins, mode);
+        const overlapSet = new Set();
+        overlaps.forEach(([a, b]) => { overlapSet.add(a - 1); overlapSet.add(b - 1); });
+        const banner = document.getElementById("overlapBanner");
+        if (overlaps.length > 0) {
+          banner.classList.remove("hidden");
+          banner.textContent = `Overlap warning: Pins ${overlaps.map(([a, b]) => `#${a}–#${b}`).join(", ")} are under 12% apart on ${mode}.`;
+        } else {
+          banner.classList.add("hidden");
+        }
+
+        const frame = document.getElementById("adminFrame");
+        frame.dataset.vp = state.adVp;
+        const canvas = document.getElementById("adminCanvas");
+        canvas.replaceChildren();
+
+        const img = document.createElement("img");
+        img.src = sceneMeta.url;
+        img.alt = "Admin editor canvas";
+        canvas.appendChild(img);
+
+        const toPercent = (clientX, clientY) => {
+          const r = canvas.getBoundingClientRect();
+          return {
+            x: clamp(((clientX - r.left) / r.width) * 100),
+            y: clamp(((clientY - r.top) / r.height) * 100),
+          };
+        };
+
+        canvas.onclick = (e) => {
+          if (e.target.closest(".admin-pin")) return;
+          if (pins.length >= maxPins) {
+            toast(`Free plan limit: ${maxPins} pins max. Toggle "Simulate Pro" to add more.`);
+            return;
+          }
+          const { x, y } = toPercent(e.clientX, e.clientY);
+          const nextProd = CATALOG[pins.length % CATALOG.length];
+          pins.push({ productId: nextProd.id, dx: x, dy: y, mx: x, my: y });
+          state.adSelected = pins.length - 1;
+          renderAdmin();
+          toast(`Added Pin #${pins.length}`);
+        };
+
+        pins.forEach((pin, idx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "admin-pin";
+          b.dataset.selected = state.adSelected === idx ? "true" : "false";
+          b.dataset.overlap = overlapSet.has(idx) ? "true" : "false";
+          const x = mode === "desktop" ? pin.dx : pin.mx;
+          const y = mode === "desktop" ? pin.dy : pin.my;
+          b.style.setProperty("--x", `${x}%`);
+          b.style.setProperty("--y", `${y}%`);
+          b.textContent = String(idx + 1);
+
+          b.addEventListener("pointerdown", (e) => {
+            e.stopPropagation();
+            state.adSelected = idx;
+            state.dragging = idx;
+            b.setPointerCapture(e.pointerId);
+            document.querySelectorAll(".admin-pin").forEach((n, i) => { n.dataset.selected = i === idx ? "true" : "false"; });
+          });
+          b.addEventListener("pointermove", (e) => {
+            if (state.dragging !== idx) return;
+            const pos = toPercent(e.clientX, e.clientY);
+            if (mode === "desktop") { pin.dx = pos.x; pin.dy = pos.y; }
+            else { pin.mx = pos.x; pin.my = pos.y; }
+            b.style.setProperty("--x", `${pos.x}%`);
+            b.style.setProperty("--y", `${pos.y}%`);
+          });
+          b.addEventListener("pointerup", (e) => {
+            if (state.dragging === idx) {
+              if (b.hasPointerCapture(e.pointerId)) b.releasePointerCapture(e.pointerId);
+              state.dragging = null;
+              renderAdmin();
+            }
+          });
+          b.addEventListener("keydown", (e) => {
+            const step = e.shiftKey ? 5 : 1;
+            let moved = false;
+            if (e.key === "ArrowLeft") { mode === "desktop" ? pin.dx = clamp(pin.dx - step) : pin.mx = clamp(pin.mx - step); moved = true; }
+            if (e.key === "ArrowRight") { mode === "desktop" ? pin.dx = clamp(pin.dx + step) : pin.mx = clamp(pin.mx + step); moved = true; }
+            if (e.key === "ArrowUp") { mode === "desktop" ? pin.dy = clamp(pin.dy - step) : pin.my = clamp(pin.my - step); moved = true; }
+            if (e.key === "ArrowDown") { mode === "desktop" ? pin.dy = clamp(pin.dy + step) : pin.my = clamp(pin.my + step); moved = true; }
+            if (moved) { e.preventDefault(); renderAdmin(); }
+          });
+          canvas.appendChild(b);
+        });
+
+        const insp = document.getElementById("adminInspector");
+        insp.replaceChildren();
+        const selPin = pins[state.adSelected];
+        if (!selPin) {
+          insp.innerHTML = `<h2 class="text-sm font-bold m-0">Pin Inspector</h2><p class="text-xs text-[var(--muted-foreground)] m-0">Click any pin on the canvas to edit.</p>`;
+          return;
+        }
+
+        const prod = getProd(selPin.productId);
+        const head = document.createElement("div");
+        head.className = "flex items-center justify-between gap-2";
+        const title = document.createElement("h2");
+        title.className = "text-sm font-bold m-0";
+        title.textContent = `Pin #${state.adSelected + 1}`;
+        const rm = document.createElement("button");
+        rm.type = "button";
+        rm.className = "ctrl-btn ctrl-btn-danger";
+        rm.textContent = "Remove";
+        rm.addEventListener("click", () => {
+          pins.splice(state.adSelected, 1);
+          state.adSelected = pins.length > 0 ? 0 : null;
+          renderAdmin();
+        });
+        head.append(title, rm);
+        insp.appendChild(head);
+
+        const prodPreview = document.createElement("div");
+        prodPreview.className = "flex items-center gap-3 p-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)]";
+        const pImg = document.createElement("img");
+        pImg.src = prod.image;
+        pImg.alt = prod.title;
+        pImg.className = "w-12 h-12 rounded-lg object-cover shrink-0";
+        const pMeta = document.createElement("div");
+        pMeta.innerHTML = `<div class="text-xs font-semibold">${prod.title}</div><div class="text-xs text-[var(--muted-foreground)]">${prod.variants[0].price}</div>`;
+        prodPreview.append(pImg, pMeta);
+        insp.appendChild(prodPreview);
+
+        const prodLabel = document.createElement("label");
+        prodLabel.className = "flex flex-col gap-1 text-xs font-semibold text-[var(--muted-foreground)]";
+        prodLabel.textContent = "Linked product";
+        const prodSel = document.createElement("select");
+        prodSel.className = "studio-select";
+        CATALOG.forEach((c) => {
+          const opt = document.createElement("option");
+          opt.value = c.id;
+          opt.textContent = `${c.title} (${c.variants[0].price})`;
+          if (c.id === selPin.productId) opt.selected = true;
+          prodSel.appendChild(opt);
+        });
+        prodSel.addEventListener("change", () => {
+          selPin.productId = prodSel.value;
+          renderAdmin();
+          toast("Product linked & synced to Storefront");
+        });
+        prodLabel.appendChild(prodSel);
+        insp.appendChild(prodLabel);
+
+        const coords = document.createElement("div");
+        coords.className = "grid grid-cols-2 gap-2.5";
+        [
+          ["Desktop X (%)", "dx"],
+          ["Desktop Y (%)", "dy"],
+          ["Mobile X (%)", "mx"],
+          ["Mobile Y (%)", "my"],
+        ].forEach(([lblText, field]) => {
+          const lbl = document.createElement("label");
+          lbl.className = "flex flex-col gap-1 text-xs font-semibold text-[var(--muted-foreground)]";
+          lbl.textContent = lblText;
+          const inp = document.createElement("input");
+          inp.type = "number";
+          inp.min = "2";
+          inp.max = "98";
+          inp.step = "0.5";
+          inp.className = "studio-input tabular-nums";
+          inp.value = String(selPin[field]);
+          inp.addEventListener("change", () => {
+            selPin[field] = clamp(parseFloat(inp.value));
+            renderAdmin();
+          });
+          lbl.appendChild(inp);
+          coords.appendChild(lbl);
+        });
+        insp.appendChild(coords);
+
+        const goPreview = document.createElement("button");
+        goPreview.type = "button";
+        goPreview.className = "ctrl-btn ctrl-btn-primary mt-1";
+        goPreview.textContent = "Preview in Storefront Experience →";
+        goPreview.addEventListener("click", () => switchTab("storefront"));
+        insp.appendChild(goPreview);
+      }
+
+      function switchTab(next) {
+        state.tab = next;
+        const sf = next === "storefront";
+        document.getElementById("tabStorefront").setAttribute("aria-selected", String(sf));
+        document.getElementById("tabAdmin").setAttribute("aria-selected", String(!sf));
+        document.getElementById("panelStorefront").classList.toggle("hidden", !sf);
+        document.getElementById("panelAdmin").classList.toggle("hidden", sf);
+        document.getElementById("panelAdmin").classList.toggle("flex", !sf);
+        if (sf) renderStorefront();
+        else renderAdmin();
+      }
+
+      document.getElementById("tabStorefront").onclick = () => switchTab("storefront");
+      document.getElementById("tabAdmin").onclick = () => switchTab("admin");
+
+      document.querySelectorAll("[data-sf-vp]").forEach((btn) => {
+        btn.onclick = () => {
+          state.sfVp = btn.dataset.sfVp;
+          if (state.activeIdx === null && getPins().length > 0) state.activeIdx = 0;
+          state.sheetOpen = state.sfVp === "mobile" || state.sfVp === "foldable";
+          document.querySelectorAll("[data-sf-vp]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          renderStorefront();
+        };
+      });
+
+      document.querySelectorAll("[data-sf-layout]").forEach((btn) => {
+        btn.onclick = () => {
+          state.sfLayout = btn.dataset.sfLayout;
+          document.querySelectorAll("[data-sf-layout]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          renderStorefront();
+        };
+      });
+
+      document.querySelectorAll("[data-sf-pin]").forEach((btn) => {
+        btn.onclick = () => {
+          state.sfPin = btn.dataset.sfPin;
+          document.querySelectorAll("[data-sf-pin]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          renderStorefront();
+        };
+      });
+
+      document.querySelectorAll("[data-scene]").forEach((btn) => {
+        btn.onclick = () => {
+          state.scene = btn.dataset.scene;
+          state.activeIdx = 0;
+          state.adSelected = 0;
+          document.querySelectorAll("[data-scene]").forEach((b) => {
+            b.setAttribute("aria-pressed", String(b.dataset.scene === state.scene));
+          });
+          if (state.tab === "storefront") renderStorefront();
+          else renderAdmin();
+        };
+      });
+
+      document.querySelectorAll("[data-lang]").forEach((btn) => {
+        btn.onclick = () => {
+          state.lang = btn.dataset.lang;
+          document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          renderStorefront();
+        };
+      });
+
+      document.querySelectorAll("[data-ad-vp]").forEach((btn) => {
+        btn.onclick = () => {
+          state.adVp = btn.dataset.adVp;
+          document.querySelectorAll("[data-ad-vp]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          renderAdmin();
+        };
+      });
+
+      document.getElementById("toggleProBtn").onclick = () => {
+        state.isPro = !state.isPro;
+        renderAdmin();
+      };
+
+      document.getElementById("copyCoordsBtn").onclick = () => {
+        getPins().forEach((pin) => { pin.mx = pin.dx; pin.my = pin.dy; });
+        renderAdmin();
+        toast("Copied desktop coordinates to mobile");
+      };
+
+      renderStorefront();
+    })();
+  </script>
+</body>
+</html>

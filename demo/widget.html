@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Storisoft Lookbook — OS 2.0 Storefront Widget</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #f7f5f0;
+      color: #171614;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .qa-page {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+    @media (min-width: 768px) {
+      .qa-page { padding: 36px 32px 64px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./assets/lookbook-hotspot.css">
+<style>
+  :root {
+    --background: #f6f8fa;
+    --content: #ffffff;
+    --card: #ffffff;
+    --sidebar: #f1f5f9;
+    --card-border: #e2e8f0;
+    --border: #cbd5e1;
+    --foreground: #0f172a;
+    --muted-foreground: #475569;
+    --placeholder: #94a3b8;
+    --primary: #0f172a;
+    --primary-foreground: #ffffff;
+    --accent: #008060;
+  }
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .slb-top-nav {
+    position: sticky;
+    top: 0;
+    z-index: 9999;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-size: 12px;
+  }
+  .slb-top-nav strong { color: #ffffff; margin-right: 6px; }
+  .slb-top-nav a {
+    color: #cbd5e1;
+    text-decoration: none;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .slb-top-nav a[data-active="true"] {
+    background: #0f5132;
+    color: #ffffff;
+  }
+</style></head>
+<body><nav class="slb-top-nav"><strong>Storisoft Lookbook Demo</strong><a href="./" data-active="false">Prototype Studio</a><a href="./widget.html" data-active="true">OS 2.0 Storefront Widget</a></nav>
+  <main class="qa-page">
+    <section
+      class="slb-root"
+      id="slb-qa"
+      data-slb-id="qa"
+      data-layout="adaptive"
+      data-pin-style="pulse_dot"
+      data-slb-viewport="compact"
+      data-demo-cart="true"
+      style="--slb-accent: #171614;"
+      data-i18n-add="Add to cart"
+      data-i18n-adding="Adding..."
+      data-i18n-added="Added"
+      data-i18n-error="Could not add to cart"
+      data-i18n-soldout="Sold out"
+      data-i18n-view="View details"
+      data-i18n-option="Select material"
+      data-i18n-close="Close"
+    >
+      <header class="slb-header">
+        <h2 class="slb-heading">Morning Light Living Room</h2>
+      </header>
+
+      <div class="slb-layout">
+        <div class="slb-stage" style="aspect-ratio: 4 / 3;">
+          <img
+            class="slb-image"
+            src="./samples/room-photo.jpg"
+            alt="Sunlit Scandinavian-Japandi living room architectural photograph"
+            width="1200"
+            height="900"
+            loading="eager"
+          >
+
+          <div class="slb-pins" role="group" aria-label="Morning Light Living Room">
+            <button
+              type="button"
+              class="slb-pin"
+              data-pin-index="0"
+              data-desktop-x="34"
+              data-desktop-y="63"
+              data-mobile-x="28"
+              data-mobile-y="62"
+              style="--slb-x: 28%; --slb-y: 62%;"
+              aria-label="Pin 1: Atelier Bouclé Curved Sofa"
+              aria-expanded="false"
+              aria-controls="slb-popover-qa"
+            >
+              <span class="slb-pin-dot" aria-hidden="true"></span>
+            </button>
+            <button
+              type="button"
+              class="slb-pin"
+              data-pin-index="1"
+              data-desktop-x="59"
+              data-desktop-y="78"
+              data-mobile-x="57"
+              data-mobile-y="80"
+              style="--slb-x: 57%; --slb-y: 80%;"
+              aria-label="Pin 2: Honed Travertine Plinth Table"
+              aria-expanded="false"
+              aria-controls="slb-popover-qa"
+            >
+              <span class="slb-pin-dot" aria-hidden="true"></span>
+            </button>
+            <button
+              type="button"
+              class="slb-pin"
+              data-pin-index="2"
+              data-desktop-x="68"
+              data-desktop-y="30"
+              data-mobile-x="71"
+              data-mobile-y="29"
+              style="--slb-x: 71%; --slb-y: 29%;"
+              aria-label="Pin 3: Brushed Bronze Arc Floor Lamp"
+              aria-expanded="false"
+              aria-controls="slb-popover-qa"
+            >
+              <span class="slb-pin-dot" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <div
+            id="slb-popover-qa"
+            class="slb-popover"
+            role="region"
+            aria-live="polite"
+            aria-label="Curated Pieces"
+            hidden
+          ></div>
+        </div>
+
+        <aside class="slb-rail" aria-label="Curated pieces in this room">
+          <p class="slb-rail-heading">Curated Room · 03 Pieces</p>
+          <div class="slb-strip" role="region" aria-label="Curated pieces in this room"></div>
+        </aside>
+      </div>
+
+      <dialog
+        class="slb-sheet"
+        id="slb-sheet-qa"
+        closedby="any"
+        aria-labelledby="slb-sheet-title-qa"
+      >
+        <div class="slb-sheet-handle-wrap" data-slb-drag-handle="true">
+          <span class="slb-sheet-handle" aria-hidden="true"></span>
+        </div>
+        <div class="slb-sheet-body"></div>
+      </dialog>
+
+      <script type="application/json" class="slb-data">
+        [
+          {
+            "index": 0,
+            "desktop_x": 34,
+            "desktop_y": 63,
+            "mobile_x": 28,
+            "mobile_y": 62,
+            "title": "Atelier Bouclé Curved Sofa",
+            "url": "#sofa",
+            "image": "./samples/prod-sofa.jpg",
+            "price": "$2,480.00",
+            "variant_id": "1001",
+            "available": true,
+            "variants": [
+              { "id": "1001", "title": "Oatmeal Bouclé · 3-Seater", "price": "$2,480.00", "available": true },
+              { "id": "1002", "title": "Warm Linen · 3-Seater", "price": "$2,290.00", "available": true }
+            ]
+          },
+          {
+            "index": 1,
+            "desktop_x": 59,
+            "desktop_y": 78,
+            "mobile_x": 57,
+            "mobile_y": 80,
+            "title": "Honed Travertine Plinth Table",
+            "url": "#table",
+            "image": "./samples/prod-table.jpg",
+            "price": "$890.00",
+            "variant_id": "2001",
+            "available": true,
+            "variants": [
+              { "id": "2001", "title": "Ivory Travertine · Low", "price": "$890.00", "available": true }
+            ]
+          },
+          {
+            "index": 2,
+            "desktop_x": 68,
+            "desktop_y": 30,
+            "mobile_x": 71,
+            "mobile_y": 29,
+            "title": "Brushed Bronze Arc Floor Lamp",
+            "url": "#lamp",
+            "image": "./samples/prod-lamp.jpg",
+            "price": "$540.00",
+            "variant_id": "3001",
+            "available": true,
+            "variants": [
+              { "id": "3001", "title": "Dark Bronze / Pleated Linen", "price": "$540.00", "available": true },
+              { "id": "3002", "title": "Aged Brass / Pleated Linen", "price": "$580.00", "available": false }
+            ]
+          }
+        ]
+      </script>
+    </section>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("openPin")) document.getElementById("slb-qa").dataset.initialPin = params.get("openPin");
+    if (params.get("pinStyle")) document.getElementById("slb-qa").dataset.pinStyle = params.get("pinStyle");
+  </script>
+  <script src="./assets/lookbook-hotspot.js"></script>
+</body>
+</html>
