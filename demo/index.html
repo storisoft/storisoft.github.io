@@ -1160,6 +1160,7 @@
               <button type="button" class="ctrl-pill" data-lang="de" aria-pressed="false">DE</button>
               <button type="button" class="ctrl-pill" data-lang="fr" aria-pressed="false">FR</button>
               <button type="button" class="ctrl-pill" data-lang="ja" aria-pressed="false">JA</button>
+              <button type="button" class="ctrl-pill" data-lang="ko" aria-pressed="false">KR</button>
             </div>
           </div>
         </div>
@@ -1173,27 +1174,35 @@
     <!-- Admin Editor Panel -->
     <section id="panelAdmin" class="hidden flex-col gap-3 admin-workspace">
       <div class="admin-banner">
-        <span>상점주 편집 모드</span>
-        <span class="admin-banner-pill">변경 사항은 Storefront에 즉시 반영됩니다</span>
+        <span id="adminBannerTitle">Merchant Admin Editor</span>
+        <span id="adminBannerPill" class="admin-banner-pill">Changes sync live to Storefront</span>
       </div>
       <div class="studio-card flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">편집 화면</span>
-            <button type="button" class="ctrl-pill" data-ad-vp="desktop" aria-pressed="true">데스크톱</button>
-            <button type="button" class="ctrl-pill" data-ad-vp="mobile" aria-pressed="false">모바일 390</button>
-            <button type="button" class="ctrl-pill" data-ad-vp="foldable" aria-pressed="false">폴더블 320</button>
+            <span id="adminVpLabel" class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">Edit Viewport</span>
+            <button type="button" class="ctrl-pill" data-ad-vp="desktop" aria-pressed="true">Desktop</button>
+            <button type="button" class="ctrl-pill" data-ad-vp="mobile" aria-pressed="false">Mobile 390</button>
+            <button type="button" class="ctrl-pill" data-ad-vp="foldable" aria-pressed="false">Foldable 320</button>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">비주얼</span>
-            <button type="button" class="ctrl-pill" data-scene="photo" aria-pressed="true">실사</button>
-            <button type="button" class="ctrl-pill" data-scene="illustration" aria-pressed="false">일러스트</button>
+            <span id="adminVisualLabel" class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">Visual</span>
+            <button type="button" class="ctrl-pill" data-scene="photo" aria-pressed="true">Photo</button>
+            <button type="button" class="ctrl-pill" data-scene="illustration" aria-pressed="false">Illustration</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="adminLangLabel" class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">Language</span>
+            <button type="button" class="ctrl-pill" data-lang="en" aria-pressed="true">EN</button>
+            <button type="button" class="ctrl-pill" data-lang="de" aria-pressed="false">DE</button>
+            <button type="button" class="ctrl-pill" data-lang="fr" aria-pressed="false">FR</button>
+            <button type="button" class="ctrl-pill" data-lang="ja" aria-pressed="false">JA</button>
+            <button type="button" class="ctrl-pill" data-lang="ko" aria-pressed="false">KR</button>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <span id="pinQuotaBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-[var(--background)] border border-[var(--border)]">핀 3 / 3 (무료)</span>
-          <button type="button" id="toggleProBtn" class="ctrl-btn">Pro 시뮬레이션 (무제한)</button>
-          <button type="button" id="copyCoordsBtn" class="ctrl-btn">데스크톱 → 모바일 복사</button>
+          <span id="pinQuotaBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-[var(--background)] border border-[var(--border)]">3 / 3 pins (Free)</span>
+          <button type="button" id="toggleProBtn" class="ctrl-btn">Simulate Pro (Unlimited)</button>
+          <button type="button" id="copyCoordsBtn" class="ctrl-btn">Copy desktop → mobile</button>
         </div>
       </div>
 
@@ -1201,8 +1210,8 @@
 
       <div class="admin-grid">
         <div class="studio-card">
-          <p class="text-xs text-[var(--muted-foreground)] m-0 mb-3">
-            이미지를 클릭해 핀을 추가하고 드래그로 위치를 조정하세요. 핀을 선택한 뒤 방향키로 1%(Shift+방향키 5%) 미세 조정할 수 있습니다.
+          <p id="adminCanvasHint" class="text-xs text-[var(--muted-foreground)] m-0 mb-3">
+            Click anywhere on the image to add a pin, and drag to reposition. Focus a pin and use Arrow keys to nudge 1% (Shift+Arrow for 5%).
           </p>
           <div class="gallery-well">
             <div id="adminFrame" class="admin-frame" data-vp="desktop">
@@ -1220,14 +1229,22 @@
 
   <script>
     (() => {
+      const ASSET_BASE =
+        window.location.hostname === "localhost" && window.location.port === "4173"
+          ? "/samples/"
+          : window.location.hostname === "storisoft.github.io"
+            ? "./samples/"
+            : "https://storisoft.github.io/demo/samples/";
+      const assetUrl = (name) => `${ASSET_BASE}${name}`;
+
       const SCENES = {
         photo: {
-          url: "./samples/room-photo.jpg",
+          url: assetUrl("room-photo.jpg"),
           badge: "Architectural Photography",
           eyebrow: "CURATED LIVING · 03 PIECES",
         },
         illustration: {
-          url: "./samples/room-illustration.jpg",
+          url: assetUrl("room-illustration.jpg"),
           badge: "Editorial Gouache Illustration",
           eyebrow: "ATELIER ILLUSTRATION · 03 PIECES",
         },
@@ -1274,6 +1291,214 @@
           view: "詳細",
           close: "閉じる",
         },
+        ko: {
+          heading: "거실",
+          itemsHeading: "이 공간의 아이템",
+          add: "장바구니 담기",
+          adding: "담는 중...",
+          added: "담았습니다",
+          soldOut: "품절",
+          view: "상세보기",
+          close: "닫기",
+        },
+      };
+
+      const ADMIN_I18N = {
+        en: {
+          bannerTitle: "Merchant Admin Editor",
+          bannerPill: "Changes sync live to Storefront",
+          editViewport: "Edit Viewport",
+          vpDesktop: "Desktop",
+          vpMobile: "Mobile 390",
+          vpFoldable: "Foldable 320",
+          visual: "Visual",
+          stylePhoto: "Photo",
+          styleIllustration: "Illustration",
+          language: "Language",
+          quotaFree: (n) => `${n} / 3 pins (Free)`,
+          quotaPro: (n) => `${n} pins (Pro Unlimited)`,
+          toggleProOn: "Simulate Pro (Unlimited)",
+          toggleProOff: "Back to Free Limit (3)",
+          copyCoords: "Copy desktop → mobile",
+          canvasHint: "Click anywhere on the image to add a pin, and drag to reposition. Focus a pin and use Arrow keys to nudge 1% (Shift+Arrow for 5%).",
+          modeDesktop: "desktop",
+          modeMobile: "mobile",
+          overlapWarn: (pairs, mode) => `Overlap warning: Pins ${pairs} are under 12% apart on ${mode}.`,
+          inspectorEmptyTitle: "Pin Inspector",
+          inspectorEmptyBody: "Click any pin on the canvas to edit its properties.",
+          pinTitle: (n) => `Pin #${n}`,
+          mobileOverrideBadge: "Custom mobile pos",
+          reset: "Reset",
+          remove: "Delete",
+          linkedProduct: "Linked product",
+          dx: "Desktop X (%)",
+          dy: "Desktop Y (%)",
+          mx: "Mobile X (%)",
+          my: "Mobile Y (%)",
+          previewInStorefront: "Preview in Storefront →",
+          toastLimit: (max) => `Free plan limit: ${max} pins max. Toggle Pro to add more.`,
+          toastAdded: (n) => `Added Pin #${n}`,
+          toastResetDefault: (n) => `Reset Pin #${n} to default coordinates`,
+          toastResetMobile: (n) => `Reset Pin #${n} mobile coordinates to match desktop`,
+          toastLinked: "Product linked & synced to Storefront",
+          toastCopied: "Copied desktop coordinates to mobile",
+        },
+        de: {
+          bannerTitle: "Händler-Editor",
+          bannerPill: "Änderungen werden live synchronisiert",
+          editViewport: "Ansicht",
+          vpDesktop: "Desktop",
+          vpMobile: "Mobil 390",
+          vpFoldable: "Foldable 320",
+          visual: "Stil",
+          stylePhoto: "Foto",
+          styleIllustration: "Illustration",
+          language: "Sprache",
+          quotaFree: (n) => `${n} / 3 Pins (Gratis)`,
+          quotaPro: (n) => `${n} Pins (Pro Unbegrenzt)`,
+          toggleProOn: "Pro simulieren (Unbegrenzt)",
+          toggleProOff: "Zurück zu Gratis (3)",
+          copyCoords: "Desktop → Mobil kopieren",
+          canvasHint: "Klicken Sie ins Bild, um einen Pin zu setzen, und ziehen Sie ihn. Mit den Pfeiltasten um 1% verschieben (Shift+Pfeil 5%).",
+          modeDesktop: "Desktop",
+          modeMobile: "Mobil",
+          overlapWarn: (pairs, mode) => `Überlappung: Pins ${pairs} liegen auf ${mode} unter 12% auseinander.`,
+          inspectorEmptyTitle: "Pin-Eigenschaften",
+          inspectorEmptyBody: "Klicken Sie auf einen Pin auf der Fläche, um ihn zu bearbeiten.",
+          pinTitle: (n) => `Pin #${n}`,
+          mobileOverrideBadge: "Mobil abweichend",
+          reset: "Zurücksetzen",
+          remove: "Löschen",
+          linkedProduct: "Verknüpftes Produkt",
+          dx: "Desktop X (%)",
+          dy: "Desktop Y (%)",
+          mx: "Mobil X (%)",
+          my: "Mobil Y (%)",
+          previewInStorefront: "Im Storefront ansehen →",
+          toastLimit: (max) => `Gratis-Limit: max. ${max} Pins. Pro aktivieren für mehr.`,
+          toastAdded: (n) => `Pin #${n} hinzugefügt`,
+          toastResetDefault: (n) => `Pin #${n} auf Standard zurückgesetzt`,
+          toastResetMobile: (n) => `Mobile Koordinaten von Pin #${n} an Desktop angepasst`,
+          toastLinked: "Produkt verknüpft & synchronisiert",
+          toastCopied: "Desktop-Koordinaten auf Mobil kopiert",
+        },
+        fr: {
+          bannerTitle: "Éditeur marchand",
+          bannerPill: "Modifications synchronisées en direct",
+          editViewport: "Aperçu",
+          vpDesktop: "Bureau",
+          vpMobile: "Mobile 390",
+          vpFoldable: "Pliable 320",
+          visual: "Visuel",
+          stylePhoto: "Photo",
+          styleIllustration: "Illustration",
+          language: "Langue",
+          quotaFree: (n) => `${n} / 3 épingles (Gratuit)`,
+          quotaPro: (n) => `${n} épingles (Pro illimité)`,
+          toggleProOn: "Simuler Pro (Illimité)",
+          toggleProOff: "Retour au forfait gratuit (3)",
+          copyCoords: "Copier bureau → mobile",
+          canvasHint: "Cliquez sur l'image pour ajouter une épingle et glissez-la. Utilisez les flèches pour ajuster de 1% (Maj+Flèche 5%).",
+          modeDesktop: "bureau",
+          modeMobile: "mobile",
+          overlapWarn: (pairs, mode) => `Chevauchement : les épingles ${pairs} sont à moins de 12% sur ${mode}.`,
+          inspectorEmptyTitle: "Propriétés de l'épingle",
+          inspectorEmptyBody: "Cliquez sur une épingle du canevas pour la modifier.",
+          pinTitle: (n) => `Épingle #${n}`,
+          mobileOverrideBadge: "Mobile personnalisé",
+          reset: "Réinitialiser",
+          remove: "Supprimer",
+          linkedProduct: "Produit lié",
+          dx: "Bureau X (%)",
+          dy: "Bureau Y (%)",
+          mx: "Mobile X (%)",
+          my: "Mobile Y (%)",
+          previewInStorefront: "Aperçu dans la boutique →",
+          toastLimit: (max) => `Limite gratuite : ${max} épingles max. Activez Pro pour en ajouter.`,
+          toastAdded: (n) => `Épingle #${n} ajoutée`,
+          toastResetDefault: (n) => `Épingle #${n} réinitialisée par défaut`,
+          toastResetMobile: (n) => `Position mobile de l'épingle #${n} alignée sur le bureau`,
+          toastLinked: "Produit lié et synchronisé",
+          toastCopied: "Coordonnées bureau copiées vers mobile",
+        },
+        ja: {
+          bannerTitle: "マーチャント編集モード",
+          bannerPill: "変更はストアフロントに即時反映されます",
+          editViewport: "編集画面",
+          vpDesktop: "デスクトップ",
+          vpMobile: "モバイル 390",
+          vpFoldable: "フォルダブル 320",
+          visual: "スタイル",
+          stylePhoto: "写真",
+          styleIllustration: "イラスト",
+          language: "言語",
+          quotaFree: (n) => `ピン ${n} / 3 (無料)`,
+          quotaPro: (n) => `ピン ${n}個 (Pro 無制限)`,
+          toggleProOn: "Proを体験 (無制限)",
+          toggleProOff: "無料プランに戻す (3個)",
+          copyCoords: "デスクトップ → モバイルコピー",
+          canvasHint: "画像をクリックしてピンを追加し、ドラッグで位置を調整します。選択中に矢印キーで1%(Shift+矢印で5%)微調整できます。",
+          modeDesktop: "デスクトップ",
+          modeMobile: "モバイル",
+          overlapWarn: (pairs, mode) => `重なり警告: ${mode}でピン ${pairs} の間隔が12%未満です。`,
+          inspectorEmptyTitle: "ピン設定",
+          inspectorEmptyBody: "キャンバス上のピンをクリックして編集してください。",
+          pinTitle: (n) => `ピン #${n}`,
+          mobileOverrideBadge: "モバイル個別設定済み",
+          reset: "初期化",
+          remove: "削除",
+          linkedProduct: "紐付け商品",
+          dx: "デスクトップ X (%)",
+          dy: "デスクトップ Y (%)",
+          mx: "モバイル X (%)",
+          my: "モバイル Y (%)",
+          previewInStorefront: "ストアフロントで確認 →",
+          toastLimit: (max) => `無料プラン上限: 最大${max}個。Proに切り替えて追加できます。`,
+          toastAdded: (n) => `ピン #${n} を追加しました`,
+          toastResetDefault: (n) => `ピン #${n} を初期座標にリセットしました`,
+          toastResetMobile: (n) => `ピン #${n} のモバイル座標をデスクトップに合わせました`,
+          toastLinked: "商品を紐付けて同期しました",
+          toastCopied: "デスクトップ座標をモバイルにコピーしました",
+        },
+        ko: {
+          bannerTitle: "상점주 편집 모드",
+          bannerPill: "변경 사항은 Storefront에 즉시 반영됩니다",
+          editViewport: "편집 화면",
+          vpDesktop: "데스크톱",
+          vpMobile: "모바일 390",
+          vpFoldable: "폴더블 320",
+          visual: "비주얼",
+          stylePhoto: "실사",
+          styleIllustration: "일러스트",
+          language: "언어",
+          quotaFree: (n) => `핀 ${n} / 3 (무료)`,
+          quotaPro: (n) => `핀 ${n}개 (Pro 무제한)`,
+          toggleProOn: "Pro 시뮬레이션 (무제한)",
+          toggleProOff: "무료 한도로 돌아가기 (3개)",
+          copyCoords: "데스크톱 → 모바일 복사",
+          canvasHint: "이미지를 클릭해 핀을 추가하고 드래그로 위치를 조정하세요. 핀을 선택한 뒤 방향키로 1%(Shift+방향키 5%) 미세 조정할 수 있습니다.",
+          modeDesktop: "데스크톱",
+          modeMobile: "모바일",
+          overlapWarn: (pairs, mode) => `겹침 경고: ${mode}에서 핀 ${pairs}의 간격이 12% 미만입니다.`,
+          inspectorEmptyTitle: "핀 속성 편집",
+          inspectorEmptyBody: "캔버스의 핀을 클릭해 속성을 편집하세요.",
+          pinTitle: (n) => `핀 #${n}`,
+          mobileOverrideBadge: "모바일 별도 설정됨",
+          reset: "초기화",
+          remove: "삭제",
+          linkedProduct: "연결 상품",
+          dx: "데스크톱 X (%)",
+          dy: "데스크톱 Y (%)",
+          mx: "모바일 X (%)",
+          my: "모바일 Y (%)",
+          previewInStorefront: "스토어프론트에서 미리보기 →",
+          toastLimit: (max) => `무료 요금제 한도: 최대 ${max}개. Pro 시뮬레이션을 켜서 추가하세요.`,
+          toastAdded: (n) => `핀 #${n} 추가됨`,
+          toastResetDefault: (n) => `핀 #${n} 기본 좌표로 초기화됨`,
+          toastResetMobile: (n) => `핀 #${n} 모바일 좌표를 데스크톱과 동일하게 초기화됨`,
+          toastLinked: "연결 상품이 스토어프론트에 동기화되었습니다",
+          toastCopied: "데스크톱 좌표를 모바일에 복사했습니다",
+        },
       };
 
       const CATALOG = [
@@ -1281,7 +1506,7 @@
           id: "sofa",
           title: "Atelier Bouclé Curved Sofa",
           short: "Bouclé Sofa",
-          image: "./samples/prod-sofa.jpg",
+          image: assetUrl("prod-sofa.jpg"),
           variants: [
             { id: "1001", title: "Oatmeal Bouclé", color: "#e8e1d5", price: "$2,480", compare_at_price: "$2,850", available: true },
             { id: "1002", title: "Warm Sand Linen", color: "#d5c7b2", price: "$2,290", available: true },
@@ -1291,7 +1516,7 @@
           id: "table",
           title: "Honed Travertine Plinth Table",
           short: "Travertine Table",
-          image: "./samples/prod-table.jpg",
+          image: assetUrl("prod-table.jpg"),
           variants: [
             { id: "2001", title: "Ivory Travertine", color: "#ddd3c2", price: "$890", available: true },
             { id: "2002", title: "Smoked Limestone", color: "#a9a093", price: "$940", available: true },
@@ -1301,7 +1526,7 @@
           id: "lamp",
           title: "Brushed Bronze Arc Floor Lamp",
           short: "Arc Lamp",
-          image: "./samples/prod-lamp.jpg",
+          image: assetUrl("prod-lamp.jpg"),
           variants: [
             { id: "3001", title: "Dark Bronze", color: "#4a3e35", price: "$540", available: true },
             { id: "3002", title: "Aged Brass", color: "#b69864", price: "$580", available: false },
@@ -1311,7 +1536,7 @@
           id: "vessel",
           title: "Sculptural Ceramic Vessel",
           short: "Ceramic Vessel",
-          image: "./samples/prod-table.jpg",
+          image: assetUrl("prod-table.jpg"),
           variants: [
             { id: "4001", title: "Default", color: "#d8d2c7", price: "$185", compare_at_price: "$220", available: true },
           ],
@@ -1379,7 +1604,8 @@
         if (!el) return;
         const styleLbl = state.scene === "photo" ? "Photo" : "Illustration";
         const vpMap = { desktop: "Desktop", tablet: "Tablet", mobile: "Mobile", foldable: "Foldable" };
-        el.textContent = `Controls · ${styleLbl} · ${vpMap[state.sfVp] || state.sfVp} · ${state.lang.toUpperCase()}`;
+        const langLbl = state.lang === "ko" ? "KR" : state.lang.toUpperCase();
+        el.textContent = `Controls · ${styleLbl} · ${vpMap[state.sfVp] || state.sfVp} · ${langLbl}`;
       }
 
       function setControlsOpen(open) {
@@ -1917,17 +2143,38 @@
       }
 
       function renderAdmin() {
+        const ad = ADMIN_I18N[state.lang] || ADMIN_I18N.en;
         const pins = getPins();
         const mode = state.adVp === "desktop" ? "desktop" : "mobile";
         const sceneMeta = SCENES[state.scene];
         const maxPins = state.isPro ? 10 : 3;
 
+        document.getElementById("adminBannerTitle").textContent = ad.bannerTitle;
+        document.getElementById("adminBannerPill").textContent = ad.bannerPill;
+        document.getElementById("adminVpLabel").textContent = ad.editViewport;
+        document.getElementById("adminVisualLabel").textContent = ad.visual;
+        document.getElementById("adminLangLabel").textContent = ad.language;
+        document.getElementById("adminCanvasHint").textContent = ad.canvasHint;
+
+        const adminEl = document.getElementById("panelAdmin");
+        const vpLabels = { desktop: ad.vpDesktop, mobile: ad.vpMobile, foldable: ad.vpFoldable };
+        adminEl.querySelectorAll("[data-ad-vp]").forEach((b) => {
+          b.textContent = vpLabels[b.dataset.adVp] || b.dataset.adVp;
+        });
+        adminEl.querySelectorAll("[data-scene]").forEach((b) => {
+          b.textContent = b.dataset.scene === "photo" ? ad.stylePhoto : ad.styleIllustration;
+        });
+        adminEl.querySelectorAll("[data-lang]").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b.dataset.lang === state.lang));
+        });
+
         document.getElementById("pinQuotaBadge").textContent = state.isPro
-          ? `핀 ${pins.length}개 (Pro 무제한)`
-          : `핀 ${pins.length} / 3 (무료)`;
+          ? ad.quotaPro(pins.length)
+          : ad.quotaFree(pins.length);
         document.getElementById("toggleProBtn").textContent = state.isPro
-          ? "무료 한도로 돌아가기 (3개)"
-          : "Pro 시뮬레이션 (무제한)";
+          ? ad.toggleProOff
+          : ad.toggleProOn;
+        document.getElementById("copyCoordsBtn").textContent = ad.copyCoords;
 
         const overlaps = detectOverlaps(pins, mode);
         const overlapSet = new Set();
@@ -1935,8 +2182,8 @@
         const banner = document.getElementById("overlapBanner");
         if (overlaps.length > 0) {
           banner.classList.remove("hidden");
-          const modeLabel = mode === "desktop" ? "데스크톱" : "모바일";
-          banner.textContent = `겹침 경고: ${modeLabel}에서 핀 ${overlaps.map(([a, b]) => `#${a}–#${b}`).join(", ")}의 간격이 12% 미만입니다.`;
+          const modeLabel = mode === "desktop" ? ad.modeDesktop : ad.modeMobile;
+          banner.textContent = ad.overlapWarn(overlaps.map(([a, b]) => `#${a}–#${b}`).join(", "), modeLabel);
         } else {
           banner.classList.add("hidden");
         }
@@ -1948,7 +2195,7 @@
 
         const img = document.createElement("img");
         img.src = sceneMeta.url;
-        img.alt = "Admin editor canvas";
+        img.alt = ad.bannerTitle;
         canvas.appendChild(img);
 
         const toPercent = (clientX, clientY) => {
@@ -1962,7 +2209,7 @@
         canvas.onclick = (e) => {
           if (e.target.closest(".admin-pin")) return;
           if (pins.length >= maxPins) {
-            toast(`Free plan limit: ${maxPins} pins max. Toggle "Simulate Pro" to add more.`);
+            toast(ad.toastLimit(maxPins));
             return;
           }
           const { x, y } = toPercent(e.clientX, e.clientY);
@@ -1970,7 +2217,7 @@
           pins.push({ productId: nextProd.id, dx: x, dy: y, mx: x, my: y });
           state.adSelected = pins.length - 1;
           renderAdmin();
-          toast(`Added Pin #${pins.length}`);
+          toast(ad.toastAdded(pins.length));
         };
 
         pins.forEach((pin, idx) => {
@@ -2023,7 +2270,7 @@
         insp.replaceChildren();
         const selPin = pins[state.adSelected];
         if (!selPin) {
-          insp.innerHTML = `<h2 class="text-sm font-bold m-0">핀 속성 편집</h2><p class="text-xs text-[var(--muted-foreground)] m-0">캔버스의 핀을 클릭해 속성을 편집하세요.</p>`;
+          insp.innerHTML = `<h2 class="text-sm font-bold m-0">${ad.inspectorEmptyTitle}</h2><p class="text-xs text-[var(--muted-foreground)] m-0">${ad.inspectorEmptyBody}</p>`;
           return;
         }
 
@@ -2036,12 +2283,12 @@
         titleWrap.className = "flex flex-wrap items-center gap-2";
         const title = document.createElement("h2");
         title.className = "text-sm font-bold m-0";
-        title.textContent = `핀 #${state.adSelected + 1}`;
+        title.textContent = ad.pinTitle(state.adSelected + 1);
         titleWrap.appendChild(title);
         if (isMobileDiff) {
           const badge = document.createElement("span");
           badge.className = "mobile-override-badge";
-          badge.textContent = "모바일 별도 설정됨";
+          badge.textContent = ad.mobileOverrideBadge;
           titleWrap.appendChild(badge);
         }
 
@@ -2050,7 +2297,7 @@
         const resetBtn = document.createElement("button");
         resetBtn.type = "button";
         resetBtn.className = "ctrl-btn";
-        resetBtn.textContent = "초기화";
+        resetBtn.textContent = ad.reset;
         resetBtn.addEventListener("click", () => {
           const defaults = DEFAULT_PINS_BY_SCENE[state.scene];
           if (defaults && defaults[state.adSelected]) {
@@ -2059,18 +2306,18 @@
             selPin.dy = def.dy;
             selPin.mx = def.mx;
             selPin.my = def.my;
-            toast(`Pin #${state.adSelected + 1} 기본 좌표로 초기화됨`);
+            toast(ad.toastResetDefault(state.adSelected + 1));
           } else {
             selPin.mx = selPin.dx;
             selPin.my = selPin.dy;
-            toast(`Pin #${state.adSelected + 1} 모바일 좌표를 데스크톱과 동일하게 초기화됨`);
+            toast(ad.toastResetMobile(state.adSelected + 1));
           }
           renderAdmin();
         });
         const rm = document.createElement("button");
         rm.type = "button";
         rm.className = "ctrl-btn ctrl-btn-danger";
-        rm.textContent = "삭제";
+        rm.textContent = ad.remove;
         rm.addEventListener("click", () => {
           pins.splice(state.adSelected, 1);
           state.adSelected = pins.length > 0 ? 0 : null;
@@ -2093,7 +2340,7 @@
 
         const prodLabel = document.createElement("label");
         prodLabel.className = "flex flex-col gap-1 text-xs font-semibold text-[var(--muted-foreground)]";
-        prodLabel.textContent = "연결 상품";
+        prodLabel.textContent = ad.linkedProduct;
         const prodSel = document.createElement("select");
         prodSel.className = "studio-select";
         CATALOG.forEach((c) => {
@@ -2106,7 +2353,7 @@
         prodSel.addEventListener("change", () => {
           selPin.productId = prodSel.value;
           renderAdmin();
-          toast("연결 상품이 스토어프론트에 동기화되었습니다");
+          toast(ad.toastLinked);
         });
         prodLabel.appendChild(prodSel);
         insp.appendChild(prodLabel);
@@ -2114,10 +2361,10 @@
         const coords = document.createElement("div");
         coords.className = "grid grid-cols-2 gap-2.5";
         [
-          ["데스크톱 X (%)", "dx"],
-          ["데스크톱 Y (%)", "dy"],
-          ["모바일 X (%)", "mx"],
-          ["모바일 Y (%)", "my"],
+          [ad.dx, "dx"],
+          [ad.dy, "dy"],
+          [ad.mx, "mx"],
+          [ad.my, "my"],
         ].forEach(([lblText, field]) => {
           const lbl = document.createElement("label");
           lbl.className = "flex flex-col gap-1 text-xs font-semibold text-[var(--muted-foreground)]";
@@ -2141,7 +2388,7 @@
         const goPreview = document.createElement("button");
         goPreview.type = "button";
         goPreview.className = "ctrl-btn ctrl-btn-primary mt-1";
-        goPreview.textContent = "스토어프론트에서 미리보기 →";
+        goPreview.textContent = ad.previewInStorefront;
         goPreview.addEventListener("click", () => switchTab("storefront"));
         insp.appendChild(goPreview);
       }
@@ -2257,9 +2504,12 @@
       document.querySelectorAll("[data-lang]").forEach((btn) => {
         btn.onclick = () => {
           state.lang = btn.dataset.lang;
-          document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          document.querySelectorAll("[data-lang]").forEach((b) => {
+            b.setAttribute("aria-pressed", String(b.dataset.lang === state.lang));
+          });
           updateControlsSummary();
-          renderStorefront();
+          if (state.tab === "storefront") renderStorefront();
+          else renderAdmin();
         };
       });
 
@@ -2279,7 +2529,7 @@
       document.getElementById("copyCoordsBtn").onclick = () => {
         getPins().forEach((pin) => { pin.mx = pin.dx; pin.my = pin.dy; });
         renderAdmin();
-        toast("데스크톱 좌표를 모바일에 복사했습니다");
+        toast((ADMIN_I18N[state.lang] || ADMIN_I18N.en).toastCopied);
       };
 
       // Preload secondary hero scene and product images to eliminate first-switch flicker
