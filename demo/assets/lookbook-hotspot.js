@@ -271,12 +271,15 @@
         addBtn.replaceChildren();
         if (!v || !v.available || !v.id) {
           addBtn.disabled = true;
+          addBtn.setAttribute("aria-label", labels.soldOut);
           addBtn.textContent = labels.soldOut;
         } else {
           addBtn.disabled = false;
+          const ariaText = v.price ? `${labels.add} · ${v.price}` : labels.add;
+          addBtn.setAttribute("aria-label", ariaText);
           addBtn.appendChild(el("span", "slb-btn-label", labels.add));
           if (v.price) {
-            const sep = el("span", "", "·");
+            const sep = el("span", "", " · ");
             sep.setAttribute("aria-hidden", "true");
             addBtn.appendChild(sep);
             addBtn.appendChild(el("span", "slb-btn-price", v.price));
@@ -491,25 +494,54 @@
       const pinCenterY = pinRect.top - stageRect.top + pinRect.height / 2;
       const margin = 12;
       const gap = 16;
+      const estHeight = popover.offsetHeight || 180;
 
-      let left = pinCenterX + gap;
-      if (left + popWidth > stageRect.width - margin) {
-        left = pinCenterX - popWidth - gap;
-      }
-      left = Math.max(margin, Math.min(left, stageRect.width - popWidth - margin));
+      const clampX = (x) => Math.max(margin, Math.min(x, stageRect.width - popWidth - margin));
+      const clampY = (y) => Math.max(margin, Math.min(y, stageRect.height - estHeight - margin));
 
-      const estHeight = popover.offsetHeight || 168;
-      let top = pinCenterY - estHeight / 2;
-      if (top + estHeight > stageRect.height - margin) {
-        top = stageRect.height - estHeight - margin;
-      }
-      if (top < margin) {
-        top = Math.min(stageRect.height - estHeight - margin, pinCenterY + gap);
-      }
-      top = Math.max(margin, top);
+      const otherPins = pinButtons
+        .filter((b) => b !== pinBtn)
+        .map((b) => {
+          const r = b.getBoundingClientRect();
+          const cx = r.left - stageRect.left + r.width / 2;
+          const cy = r.top - stageRect.top + r.height / 2;
+          return { x1: cx - 24, y1: cy - 24, x2: cx + 24, y2: cy + 24 };
+        });
 
-      popover.style.left = `${left}px`;
-      popover.style.top = `${top}px`;
+      const candidates = [
+        { left: clampX(pinCenterX + gap), top: clampY(pinCenterY - estHeight - 10), pref: 0 },
+        { left: clampX(pinCenterX + gap), top: clampY(pinCenterY - estHeight / 2), pref: 1 },
+        { left: clampX(pinCenterX - popWidth - gap), top: clampY(pinCenterY - estHeight - 10), pref: 2 },
+        { left: clampX(pinCenterX - popWidth - gap), top: clampY(pinCenterY - estHeight / 2), pref: 3 },
+        { left: clampX(pinCenterX - popWidth / 2), top: clampY(pinCenterY - estHeight - gap), pref: 4 },
+        { left: clampX(pinCenterX + gap), top: clampY(pinCenterY + gap), pref: 5 },
+      ];
+
+      let best = candidates[0];
+      let bestScore = Infinity;
+      for (let i = 0; i < candidates.length; i++) {
+        const c = candidates[i];
+        const cx2 = c.left + popWidth;
+        const cy2 = c.top + estHeight;
+        let overlap = 0;
+        for (let j = 0; j < otherPins.length; j++) {
+          const op = otherPins[j];
+          const ix = Math.max(0, Math.min(cx2, op.x2) - Math.max(c.left, op.x1));
+          const iy = Math.max(0, Math.min(cy2, op.y2) - Math.max(c.top, op.y1));
+          overlap += ix * iy;
+        }
+        const selfOverlap =
+          Math.max(0, Math.min(cx2, pinCenterX + 22) - Math.max(c.left, pinCenterX - 22)) *
+          Math.max(0, Math.min(cy2, pinCenterY + 22) - Math.max(c.top, pinCenterY - 22));
+        const score = (overlap + selfOverlap * 1.5) * 100 + c.pref;
+        if (score < bestScore) {
+          bestScore = score;
+          best = c;
+        }
+      }
+
+      popover.style.left = `${Math.round(best.left)}px`;
+      popover.style.top = `${Math.round(best.top)}px`;
     }
 
     function closePopover() {
@@ -736,10 +768,14 @@
     handleViewportChange(root.getBoundingClientRect().width || window.innerWidth);
 
     if (typeof window.ResizeObserver === "function") {
+      let roRaf = 0;
       const ro = new window.ResizeObserver((entries) => {
-        for (const entry of entries) {
-          handleViewportChange(entry.contentRect.width);
-        }
+        const width = entries[entries.length - 1].contentRect.width;
+        if (roRaf) window.cancelAnimationFrame(roRaf);
+        roRaf = window.requestAnimationFrame(() => {
+          roRaf = 0;
+          handleViewportChange(width);
+        });
       });
       ro.observe(root);
     } else {

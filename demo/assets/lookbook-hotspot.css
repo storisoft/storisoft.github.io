@@ -482,7 +482,7 @@
 .slb-btn-secondary {
   appearance: none;
   border-radius: 999px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 15px;
   font-size: 13px;
   font-weight: 600;
@@ -516,15 +516,17 @@
 }
 
 .slb-btn-primary[data-state="added"] {
+  opacity: 1;
   background: var(--slb-emerald);
   border-color: var(--slb-emerald);
+  cursor: default;
 }
 
 .slb-btn-primary:hover:not(:disabled) {
   opacity: 0.92;
 }
 
-.slb-btn-primary:disabled {
+.slb-btn-primary:disabled:not([data-state="added"]) {
   opacity: 0.55;
   cursor: not-allowed;
 }

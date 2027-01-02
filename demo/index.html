@@ -536,12 +536,12 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      animation: sf-fade-up 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: sf-slide-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    @keyframes sf-fade-up {
-      from { opacity: 0; transform: translateY(-4px); }
-      to { opacity: 1; transform: translateY(0); }
+    @keyframes sf-slide-in {
+      from { transform: translateY(-4px); }
+      to { transform: translateY(0); }
     }
 
     /* Tactile Material Swatches */
@@ -664,10 +664,12 @@
     .sf-btn-price { flex-shrink: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .sf-btn-primary:hover:not(:disabled) { opacity: 0.9; }
     .sf-btn-primary:active:not(:disabled) { transform: scale(0.96); }
-    .sf-btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .sf-btn-primary:disabled:not([data-state="added"]) { opacity: 0.45; cursor: not-allowed; }
     .sf-btn-primary[data-state="added"] {
+      opacity: 1;
       background: #0f5132;
       border-color: #0f5132;
+      cursor: default;
     }
 
     .sf-btn-secondary {
@@ -845,6 +847,11 @@
       touch-action: none;
       cursor: crosshair;
     }
+    .admin-frame[data-vp="desktop"] .admin-canvas {
+      max-height: 62vh;
+      max-width: min(100%, calc(62vh * 4 / 3));
+      margin-inline: auto;
+    }
     .admin-canvas img {
       display: block;
       width: 100%;
@@ -895,31 +902,44 @@
       top: calc(100% + 8px);
       left: 0;
       z-index: 40;
-      width: min(680px, 100%);
+      width: min(560px, 100%);
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 14px 16px;
+      padding: 16px 18px;
       box-shadow: 0 20px 50px rgb(15 23 42 / 0.16);
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
     .sf-ctrl-popover[hidden] { display: none; }
-    .sf-ctrl-group {
-      display: flex;
-      flex-wrap: wrap;
+    .sf-ctrl-row {
+      display: grid;
+      grid-template-columns: 82px minmax(0, 1fr);
       align-items: center;
-      gap: 6px;
+      column-gap: 12px;
+      row-gap: 6px;
     }
     .sf-ctrl-group-label {
-      width: 66px;
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--muted-foreground);
-      flex-shrink: 0;
+      line-height: 1.2;
+    }
+    .sf-ctrl-options {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    @media (max-width: 480px) {
+      .sf-ctrl-row {
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+      }
     }
     .exit-preview-btn {
       display: none;
@@ -1098,33 +1118,49 @@
         <button type="button" id="previewModeBtn" class="ctrl-btn ctrl-btn-primary" aria-pressed="false">Preview</button>
 
         <div id="sfControlsPopover" class="sf-ctrl-popover" hidden>
-          <div class="sf-ctrl-group">
-            <span class="sf-ctrl-group-label">Screen</span>
-            <button type="button" class="ctrl-pill" data-sf-vp="desktop" aria-pressed="true">Desktop</button>
-            <button type="button" class="ctrl-pill" data-sf-vp="tablet" aria-pressed="false">Tablet 840</button>
-            <button type="button" class="ctrl-pill" data-sf-vp="mobile" aria-pressed="false">Mobile 390</button>
-            <button type="button" class="ctrl-pill" data-sf-vp="foldable" aria-pressed="false">Foldable 320</button>
-            <span class="w-px h-4 bg-[var(--border)] mx-1"></span>
-            <button type="button" class="ctrl-pill" data-sf-layout="adaptive" aria-pressed="true">Split Rail</button>
-            <button type="button" class="ctrl-pill" data-sf-layout="popover" aria-pressed="false">Floating Popover</button>
-            <span class="w-px h-4 bg-[var(--border)] mx-1"></span>
-            <button type="button" class="ctrl-pill" data-sf-pin="pulse_dot" aria-pressed="true">Pulse</button>
-            <button type="button" class="ctrl-pill" data-sf-pin="numbered" aria-pressed="false">Number</button>
-            <button type="button" class="ctrl-pill" data-sf-pin="minimal_ring" aria-pressed="false">Ring</button>
+          <div class="sf-ctrl-row">
+            <span class="sf-ctrl-group-label">Viewport</span>
+            <div class="sf-ctrl-options">
+              <button type="button" class="ctrl-pill" data-sf-vp="desktop" aria-pressed="true">Desktop</button>
+              <button type="button" class="ctrl-pill" data-sf-vp="tablet" aria-pressed="false">Tablet 840</button>
+              <button type="button" class="ctrl-pill" data-sf-vp="mobile" aria-pressed="false">Mobile 390</button>
+              <button type="button" class="ctrl-pill" data-sf-vp="foldable" aria-pressed="false">Foldable 320</button>
+            </div>
           </div>
 
-          <div class="sf-ctrl-group">
-            <span class="sf-ctrl-group-label">Style</span>
-            <button type="button" class="ctrl-pill" data-scene="photo" aria-pressed="true">Photo</button>
-            <button type="button" class="ctrl-pill" data-scene="illustration" aria-pressed="false">Illustration</button>
+          <div class="sf-ctrl-row">
+            <span class="sf-ctrl-group-label">Layout</span>
+            <div class="sf-ctrl-options">
+              <button type="button" class="ctrl-pill" data-sf-layout="adaptive" aria-pressed="true">Split Rail</button>
+              <button type="button" class="ctrl-pill" data-sf-layout="popover" aria-pressed="false">Floating Popover</button>
+            </div>
           </div>
 
-          <div class="sf-ctrl-group">
+          <div class="sf-ctrl-row">
+            <span class="sf-ctrl-group-label">Pin Style</span>
+            <div class="sf-ctrl-options">
+              <button type="button" class="ctrl-pill" data-sf-pin="pulse_dot" aria-pressed="true">Pulse</button>
+              <button type="button" class="ctrl-pill" data-sf-pin="numbered" aria-pressed="false">Number</button>
+              <button type="button" class="ctrl-pill" data-sf-pin="minimal_ring" aria-pressed="false">Ring</button>
+            </div>
+          </div>
+
+          <div class="sf-ctrl-row">
+            <span class="sf-ctrl-group-label">Visual</span>
+            <div class="sf-ctrl-options">
+              <button type="button" class="ctrl-pill" data-scene="photo" aria-pressed="true">Photo</button>
+              <button type="button" class="ctrl-pill" data-scene="illustration" aria-pressed="false">Illustration</button>
+            </div>
+          </div>
+
+          <div class="sf-ctrl-row">
             <span class="sf-ctrl-group-label">Language</span>
-            <button type="button" class="ctrl-pill" data-lang="en" aria-pressed="true">EN</button>
-            <button type="button" class="ctrl-pill" data-lang="de" aria-pressed="false">DE</button>
-            <button type="button" class="ctrl-pill" data-lang="fr" aria-pressed="false">FR</button>
-            <button type="button" class="ctrl-pill" data-lang="ja" aria-pressed="false">JA</button>
+            <div class="sf-ctrl-options">
+              <button type="button" class="ctrl-pill" data-lang="en" aria-pressed="true">EN</button>
+              <button type="button" class="ctrl-pill" data-lang="de" aria-pressed="false">DE</button>
+              <button type="button" class="ctrl-pill" data-lang="fr" aria-pressed="false">FR</button>
+              <button type="button" class="ctrl-pill" data-lang="ja" aria-pressed="false">JA</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1137,27 +1173,27 @@
     <!-- Admin Editor Panel -->
     <section id="panelAdmin" class="hidden flex-col gap-3 admin-workspace">
       <div class="admin-banner">
-        <span>상점주 편집 모드 · Merchant Admin Editor</span>
+        <span>상점주 편집 모드</span>
         <span class="admin-banner-pill">변경 사항은 Storefront에 즉시 반영됩니다</span>
       </div>
       <div class="studio-card flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">Edit Viewport</span>
-            <button type="button" class="ctrl-pill" data-ad-vp="desktop" aria-pressed="true">Desktop</button>
-            <button type="button" class="ctrl-pill" data-ad-vp="mobile" aria-pressed="false">Mobile 390</button>
-            <button type="button" class="ctrl-pill" data-ad-vp="foldable" aria-pressed="false">Foldable 320</button>
+            <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">편집 화면</span>
+            <button type="button" class="ctrl-pill" data-ad-vp="desktop" aria-pressed="true">데스크톱</button>
+            <button type="button" class="ctrl-pill" data-ad-vp="mobile" aria-pressed="false">모바일 390</button>
+            <button type="button" class="ctrl-pill" data-ad-vp="foldable" aria-pressed="false">폴더블 320</button>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">Visual Style</span>
-            <button type="button" class="ctrl-pill" data-scene="photo" aria-pressed="true">Photo</button>
-            <button type="button" class="ctrl-pill" data-scene="illustration" aria-pressed="false">Illustration</button>
+            <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">비주얼</span>
+            <button type="button" class="ctrl-pill" data-scene="photo" aria-pressed="true">실사</button>
+            <button type="button" class="ctrl-pill" data-scene="illustration" aria-pressed="false">일러스트</button>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <span id="pinQuotaBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-[var(--background)] border border-[var(--border)]">3 / 3 pins (Free)</span>
-          <button type="button" id="toggleProBtn" class="ctrl-btn">Simulate Pro (Unlimited)</button>
-          <button type="button" id="copyCoordsBtn" class="ctrl-btn">Copy desktop → mobile</button>
+          <span id="pinQuotaBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-[var(--background)] border border-[var(--border)]">핀 3 / 3 (무료)</span>
+          <button type="button" id="toggleProBtn" class="ctrl-btn">Pro 시뮬레이션 (무제한)</button>
+          <button type="button" id="copyCoordsBtn" class="ctrl-btn">데스크톱 → 모바일 복사</button>
         </div>
       </div>
 
@@ -1166,7 +1202,7 @@
       <div class="admin-grid">
         <div class="studio-card">
           <p class="text-xs text-[var(--muted-foreground)] m-0 mb-3">
-            Click anywhere on the lookbook to place a pin. Drag smoothly to reposition, or focus a pin and nudge with Arrow keys (Shift + Arrow for 5%).
+            이미지를 클릭해 핀을 추가하고 드래그로 위치를 조정하세요. 핀을 선택한 뒤 방향키로 1%(Shift+방향키 5%) 미세 조정할 수 있습니다.
           </p>
           <div class="gallery-well">
             <div id="adminFrame" class="admin-frame" data-vp="desktop">
@@ -1443,6 +1479,8 @@
           delete cta.dataset.state;
           cta.replaceChildren();
           cta.disabled = !cur.available;
+          const ariaText = cur.available ? `${dict.add} · ${cur.price}` : dict.soldOut;
+          cta.setAttribute("aria-label", ariaText);
           if (!cur.available) {
             cta.textContent = dict.soldOut;
           } else {
@@ -1451,7 +1489,7 @@
             lbl.textContent = dict.add;
             const sep = document.createElement("span");
             sep.setAttribute("aria-hidden", "true");
-            sep.textContent = "·";
+            sep.textContent = " · ";
             const prc = document.createElement("span");
             prc.className = "sf-btn-price";
             prc.textContent = cur.price;
@@ -1684,16 +1722,49 @@
             const px = (pin.dx / 100) * sr.width;
             const py = (pin.dy / 100) * sr.height;
 
-            let left = px + gap;
-            if (left + pw > sr.width - margin) left = px - pw - gap;
-            left = Math.max(margin, Math.min(left, sr.width - pw - margin));
+            const clampX = (x) => Math.max(margin, Math.min(x, sr.width - pw - margin));
+            const clampY = (y) => Math.max(margin, Math.min(y, sr.height - ph - margin));
 
-            let top = py - ph / 2;
-            if (top + ph > sr.height - margin) top = sr.height - ph - margin;
-            top = Math.max(margin, top);
+            const otherPins = pins
+              .filter((_, i) => i !== state.activeIdx)
+              .map((op) => {
+                const ox = (op.dx / 100) * sr.width;
+                const oy = (op.dy / 100) * sr.height;
+                return { x1: ox - 24, y1: oy - 24, x2: ox + 24, y2: oy + 24 };
+              });
 
-            pop.style.left = `${Math.round(left)}px`;
-            pop.style.top = `${Math.round(top)}px`;
+            const candidates = [
+              { left: clampX(px + gap), top: clampY(py - ph - 10), pref: 0 },
+              { left: clampX(px + gap), top: clampY(py - ph / 2), pref: 1 },
+              { left: clampX(px - pw - gap), top: clampY(py - ph - 10), pref: 2 },
+              { left: clampX(px - pw - gap), top: clampY(py - ph / 2), pref: 3 },
+              { left: clampX(px - pw / 2), top: clampY(py - ph - gap - 6), pref: 4 },
+              { left: clampX(px + gap), top: clampY(py + gap), pref: 5 },
+            ];
+
+            let best = candidates[0];
+            let bestScore = Infinity;
+            for (const c of candidates) {
+              const cx2 = c.left + pw;
+              const cy2 = c.top + ph;
+              let overlap = 0;
+              for (const op of otherPins) {
+                const ix = Math.max(0, Math.min(cx2, op.x2) - Math.max(c.left, op.x1));
+                const iy = Math.max(0, Math.min(cy2, op.y2) - Math.max(c.top, op.y1));
+                overlap += ix * iy;
+              }
+              const activePinOverlap =
+                Math.max(0, Math.min(cx2, px + 22) - Math.max(c.left, px - 22)) *
+                Math.max(0, Math.min(cy2, py + 22) - Math.max(c.top, py - 22));
+              const score = (overlap + activePinOverlap * 1.5) * 100 + c.pref;
+              if (score < bestScore) {
+                bestScore = score;
+                best = c;
+              }
+            }
+
+            pop.style.left = `${Math.round(best.left)}px`;
+            pop.style.top = `${Math.round(best.top)}px`;
           });
         }
 
@@ -1852,11 +1923,11 @@
         const maxPins = state.isPro ? 10 : 3;
 
         document.getElementById("pinQuotaBadge").textContent = state.isPro
-          ? `${pins.length} pins (Pro Unlimited)`
-          : `${pins.length} / 3 pins (Free)`;
+          ? `핀 ${pins.length}개 (Pro 무제한)`
+          : `핀 ${pins.length} / 3 (무료)`;
         document.getElementById("toggleProBtn").textContent = state.isPro
-          ? "Back to Free Limit (3)"
-          : "Simulate Pro (Unlimited)";
+          ? "무료 한도로 돌아가기 (3개)"
+          : "Pro 시뮬레이션 (무제한)";
 
         const overlaps = detectOverlaps(pins, mode);
         const overlapSet = new Set();
@@ -1864,7 +1935,8 @@
         const banner = document.getElementById("overlapBanner");
         if (overlaps.length > 0) {
           banner.classList.remove("hidden");
-          banner.textContent = `Overlap warning: Pins ${overlaps.map(([a, b]) => `#${a}–#${b}`).join(", ")} are under 12% apart on ${mode}.`;
+          const modeLabel = mode === "desktop" ? "데스크톱" : "모바일";
+          banner.textContent = `겹침 경고: ${modeLabel}에서 핀 ${overlaps.map(([a, b]) => `#${a}–#${b}`).join(", ")}의 간격이 12% 미만입니다.`;
         } else {
           banner.classList.add("hidden");
         }
@@ -1951,7 +2023,7 @@
         insp.replaceChildren();
         const selPin = pins[state.adSelected];
         if (!selPin) {
-          insp.innerHTML = `<h2 class="text-sm font-bold m-0">Pin Inspector</h2><p class="text-xs text-[var(--muted-foreground)] m-0">Click any pin on the canvas to edit.</p>`;
+          insp.innerHTML = `<h2 class="text-sm font-bold m-0">핀 속성 편집</h2><p class="text-xs text-[var(--muted-foreground)] m-0">캔버스의 핀을 클릭해 속성을 편집하세요.</p>`;
           return;
         }
 
@@ -1964,7 +2036,7 @@
         titleWrap.className = "flex flex-wrap items-center gap-2";
         const title = document.createElement("h2");
         title.className = "text-sm font-bold m-0";
-        title.textContent = `Pin #${state.adSelected + 1}`;
+        title.textContent = `핀 #${state.adSelected + 1}`;
         titleWrap.appendChild(title);
         if (isMobileDiff) {
           const badge = document.createElement("span");
@@ -2021,7 +2093,7 @@
 
         const prodLabel = document.createElement("label");
         prodLabel.className = "flex flex-col gap-1 text-xs font-semibold text-[var(--muted-foreground)]";
-        prodLabel.textContent = "Linked product";
+        prodLabel.textContent = "연결 상품";
         const prodSel = document.createElement("select");
         prodSel.className = "studio-select";
         CATALOG.forEach((c) => {
@@ -2034,7 +2106,7 @@
         prodSel.addEventListener("change", () => {
           selPin.productId = prodSel.value;
           renderAdmin();
-          toast("Product linked & synced to Storefront");
+          toast("연결 상품이 스토어프론트에 동기화되었습니다");
         });
         prodLabel.appendChild(prodSel);
         insp.appendChild(prodLabel);
@@ -2042,10 +2114,10 @@
         const coords = document.createElement("div");
         coords.className = "grid grid-cols-2 gap-2.5";
         [
-          ["Desktop X (%)", "dx"],
-          ["Desktop Y (%)", "dy"],
-          ["Mobile X (%)", "mx"],
-          ["Mobile Y (%)", "my"],
+          ["데스크톱 X (%)", "dx"],
+          ["데스크톱 Y (%)", "dy"],
+          ["모바일 X (%)", "mx"],
+          ["모바일 Y (%)", "my"],
         ].forEach(([lblText, field]) => {
           const lbl = document.createElement("label");
           lbl.className = "flex flex-col gap-1 text-xs font-semibold text-[var(--muted-foreground)]";
@@ -2069,7 +2141,7 @@
         const goPreview = document.createElement("button");
         goPreview.type = "button";
         goPreview.className = "ctrl-btn ctrl-btn-primary mt-1";
-        goPreview.textContent = "Preview in Storefront Experience →";
+        goPreview.textContent = "스토어프론트에서 미리보기 →";
         goPreview.addEventListener("click", () => switchTab("storefront"));
         insp.appendChild(goPreview);
       }
@@ -2150,6 +2222,9 @@
       document.querySelectorAll("[data-sf-layout]").forEach((btn) => {
         btn.onclick = () => {
           state.sfLayout = btn.dataset.sfLayout;
+          if (state.sfLayout === "popover" && state.activeIdx === null && getPins().length > 0) {
+            state.activeIdx = 0;
+          }
           document.querySelectorAll("[data-sf-layout]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
           updateControlsSummary();
           renderStorefront();
@@ -2204,7 +2279,7 @@
       document.getElementById("copyCoordsBtn").onclick = () => {
         getPins().forEach((pin) => { pin.mx = pin.dx; pin.my = pin.dy; });
         renderAdmin();
-        toast("Copied desktop coordinates to mobile");
+        toast("데스크톱 좌표를 모바일에 복사했습니다");
       };
 
       // Preload secondary hero scene and product images to eliminate first-switch flicker
