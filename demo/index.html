@@ -306,14 +306,16 @@
       opacity: 1;
     }
 
-    /* Magnetic Editorial Hotspot Pin */
+    /* Magnetic Editorial Hotspot Pin (44x44px accessible touch target) */
     .sf-pin {
       position: absolute;
       left: var(--x);
       top: var(--y);
       transform: translate(calc(-50% + var(--mx, 0px)), calc(-50% + var(--my, 0px)));
-      width: 34px;
-      height: 34px;
+      min-width: 44px;
+      min-height: 44px;
+      width: 44px;
+      height: 44px;
       border: 0;
       padding: 0;
       background: transparent;
@@ -540,14 +542,30 @@
       background: #faf9f6;
       color: var(--slb-text);
       border-radius: 999px;
-      padding: 4px 10px 4px 6px;
-      font-size: 11.5px;
+      min-height: 38px;
+      padding: 6px 12px 6px 8px;
+      font-size: 12px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       cursor: pointer;
       transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .sf-frame[data-vp="mobile"] .sf-swatch-btn,
+    .sf-frame[data-vp="foldable"] .sf-swatch-btn,
+    .sf-frame[data-vp="mobile"] .sf-btn-primary,
+    .sf-frame[data-vp="foldable"] .sf-btn-primary,
+    .sf-frame[data-vp="mobile"] .sf-btn-secondary,
+    .sf-frame[data-vp="foldable"] .sf-btn-secondary {
+      min-height: 44px;
+    }
+
+    .sf-frame[data-vp="mobile"] .sf-close,
+    .sf-frame[data-vp="foldable"] .sf-close {
+      width: 44px;
+      height: 44px;
     }
 
     .sf-swatch-btn[data-selected="true"] {
@@ -576,7 +594,7 @@
     .sf-btn-primary, .sf-btn-secondary {
       appearance: none;
       border-radius: 999px;
-      min-height: 40px;
+      min-height: 44px;
       padding: 8px 16px;
       font-size: 13px;
       font-weight: 600;
@@ -615,7 +633,9 @@
       position: absolute;
       z-index: 7;
       width: min(306px, calc(54% - 12px));
-      background: rgb(255 255 255 / 0.95);
+      max-height: calc(100% - 24px);
+      overflow-y: auto;
+      background: rgb(255 255 255 / 0.96);
       backdrop-filter: blur(16px);
       border: 1px solid var(--slb-border);
       border-radius: 18px;
@@ -903,8 +923,8 @@
       <div class="studio-card flex flex-wrap items-center gap-x-5 gap-y-2.5">
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">Visual Style</span>
-          <button type="button" class="ctrl-pill" data-scene="photo" aria-pressed="true">실사 · Photo</button>
-          <button type="button" class="ctrl-pill" data-scene="illustration" aria-pressed="false">일러스트 · Gouache</button>
+          <button type="button" class="ctrl-pill" data-scene="photo" aria-pressed="true">Photo</button>
+          <button type="button" class="ctrl-pill" data-scene="illustration" aria-pressed="false">Illustration</button>
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5">
@@ -954,8 +974,8 @@
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">Visual Style</span>
-            <button type="button" class="ctrl-pill" data-scene="photo" aria-pressed="true">실사 · Photo</button>
-            <button type="button" class="ctrl-pill" data-scene="illustration" aria-pressed="false">일러스트 · Gouache</button>
+            <button type="button" class="ctrl-pill" data-scene="photo" aria-pressed="true">Photo</button>
+            <button type="button" class="ctrl-pill" data-scene="illustration" aria-pressed="false">Illustration</button>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -1003,7 +1023,7 @@
 
       const I18N = {
         en: {
-          heading: "Morning Light Living Room",
+          heading: "Living Room",
           itemsHeading: "Shop this scene",
           add: "Add to bag",
           adding: "Adding...",
@@ -1013,7 +1033,7 @@
           close: "Close",
         },
         de: {
-          heading: "Wohnzimmer im Morgenlicht",
+          heading: "Wohnzimmer",
           itemsHeading: "Produkte in dieser Szene",
           add: "In den Warenkorb",
           adding: "Wird hinzugefügt...",
@@ -1023,7 +1043,7 @@
           close: "Schließen",
         },
         fr: {
-          heading: "Salon Lumière Matinale",
+          heading: "Salon",
           itemsHeading: "Pièces de cette scène",
           add: "Ajouter au panier",
           adding: "Ajout...",
@@ -1033,7 +1053,7 @@
           close: "Fermer",
         },
         ja: {
-          heading: "朝の光のリビングルーム",
+          heading: "リビングルーム",
           itemsHeading: "この部屋のアイテム",
           add: "カートに追加",
           adding: "追加中...",
@@ -1273,6 +1293,7 @@
 
         const img = document.createElement("img");
         img.className = "sf-stage-img";
+        img.decoding = "sync";
         img.src = sceneMeta.url;
         img.alt = dict.heading;
         stage.appendChild(img);
@@ -1331,7 +1352,17 @@
               state.activeIdx = idx;
               state.sheetOpen = true;
             }
-            renderStorefront();
+            // Preload secondary hero scene and product images to eliminate first-switch flicker
+      [
+        SCENES.photo.url,
+        SCENES.illustration.url,
+        ...CATALOG.map((c) => c.image),
+      ].forEach((src) => {
+        const pre = new Image();
+        pre.src = src;
+      });
+
+      renderStorefront();
           });
           stage.appendChild(b);
         });
@@ -1343,9 +1374,8 @@
           const cur = getVar(prod);
           const pop = document.createElement("div");
           pop.className = "sf-popover";
-          if (pin.dx > 50) pop.style.right = `${Math.min(54, 100 - pin.dx + 4)}%`;
-          else pop.style.left = `${Math.min(54, pin.dx + 4)}%`;
-          pop.style.top = `${Math.max(6, Math.min(48, pin.dy - 14))}%`;
+          pop.style.left = "12px";
+          pop.style.top = "12px";
 
           const head = document.createElement("div");
           head.className = "flex items-start gap-3";
@@ -1371,6 +1401,27 @@
           head.append(th, info, cls);
           pop.append(head, buildPurchaseControls(prod, p));
           stage.appendChild(pop);
+
+          requestAnimationFrame(() => {
+            const sr = stage.getBoundingClientRect();
+            const pw = pop.offsetWidth || 296;
+            const ph = pop.offsetHeight || 200;
+            const margin = 12;
+            const gap = 22;
+            const px = (pin.dx / 100) * sr.width;
+            const py = (pin.dy / 100) * sr.height;
+
+            let left = px + gap;
+            if (left + pw > sr.width - margin) left = px - pw - gap;
+            left = Math.max(margin, Math.min(left, sr.width - pw - margin));
+
+            let top = py - ph / 2;
+            if (top + ph > sr.height - margin) top = sr.height - ph - margin;
+            top = Math.max(margin, top);
+
+            pop.style.left = `${Math.round(left)}px`;
+            pop.style.top = `${Math.round(top)}px`;
+          });
         }
 
         if (useSplit) {
@@ -1414,7 +1465,17 @@
             rowBtn.append(th, meta);
             rowBtn.addEventListener("click", () => {
               state.activeIdx = state.activeIdx === idx ? null : idx;
-              renderStorefront();
+              // Preload secondary hero scene and product images to eliminate first-switch flicker
+      [
+        SCENES.photo.url,
+        SCENES.illustration.url,
+        ...CATALOG.map((c) => c.image),
+      ].forEach((src) => {
+        const pre = new Image();
+        pre.src = src;
+      });
+
+      renderStorefront();
             });
             card.appendChild(rowBtn);
 
@@ -1465,7 +1526,17 @@
               btn.addEventListener("click", () => {
                 state.activeIdx = idx;
                 state.sheetOpen = true;
-                renderStorefront();
+                // Preload secondary hero scene and product images to eliminate first-switch flicker
+      [
+        SCENES.photo.url,
+        SCENES.illustration.url,
+        ...CATALOG.map((c) => c.image),
+      ].forEach((src) => {
+        const pre = new Image();
+        pre.src = src;
+      });
+
+      renderStorefront();
               });
               strip.appendChild(btn);
             });
@@ -1731,7 +1802,17 @@
           if (state.activeIdx === null && getPins().length > 0) state.activeIdx = 0;
           state.sheetOpen = state.sfVp === "mobile" || state.sfVp === "foldable";
           document.querySelectorAll("[data-sf-vp]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-          renderStorefront();
+          // Preload secondary hero scene and product images to eliminate first-switch flicker
+      [
+        SCENES.photo.url,
+        SCENES.illustration.url,
+        ...CATALOG.map((c) => c.image),
+      ].forEach((src) => {
+        const pre = new Image();
+        pre.src = src;
+      });
+
+      renderStorefront();
         };
       });
 
@@ -1739,7 +1820,17 @@
         btn.onclick = () => {
           state.sfLayout = btn.dataset.sfLayout;
           document.querySelectorAll("[data-sf-layout]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-          renderStorefront();
+          // Preload secondary hero scene and product images to eliminate first-switch flicker
+      [
+        SCENES.photo.url,
+        SCENES.illustration.url,
+        ...CATALOG.map((c) => c.image),
+      ].forEach((src) => {
+        const pre = new Image();
+        pre.src = src;
+      });
+
+      renderStorefront();
         };
       });
 
@@ -1747,7 +1838,17 @@
         btn.onclick = () => {
           state.sfPin = btn.dataset.sfPin;
           document.querySelectorAll("[data-sf-pin]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-          renderStorefront();
+          // Preload secondary hero scene and product images to eliminate first-switch flicker
+      [
+        SCENES.photo.url,
+        SCENES.illustration.url,
+        ...CATALOG.map((c) => c.image),
+      ].forEach((src) => {
+        const pre = new Image();
+        pre.src = src;
+      });
+
+      renderStorefront();
         };
       });
 
@@ -1768,7 +1869,17 @@
         btn.onclick = () => {
           state.lang = btn.dataset.lang;
           document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-          renderStorefront();
+          // Preload secondary hero scene and product images to eliminate first-switch flicker
+      [
+        SCENES.photo.url,
+        SCENES.illustration.url,
+        ...CATALOG.map((c) => c.image),
+      ].forEach((src) => {
+        const pre = new Image();
+        pre.src = src;
+      });
+
+      renderStorefront();
         };
       });
 
@@ -1790,6 +1901,16 @@
         renderAdmin();
         toast("Copied desktop coordinates to mobile");
       };
+
+      // Preload secondary hero scene and product images to eliminate first-switch flicker
+      [
+        SCENES.photo.url,
+        SCENES.illustration.url,
+        ...CATALOG.map((c) => c.image),
+      ].forEach((src) => {
+        const pre = new Image();
+        pre.src = src;
+      });
 
       renderStorefront();
     })();

@@ -16,8 +16,8 @@
   --slb-emerald: #0f5132;
   --slb-radius: 18px;
   --slb-shadow: 0 24px 60px rgb(24 20 14 / 0.16), 0 4px 14px rgb(24 20 14 / 0.06);
-  --slb-pin-size: 30px;
-  --slb-target-size: 30px;
+  --slb-pin-size: 44px;
+  --slb-target-size: 44px;
   container: slb / inline-size;
   display: block;
   width: 100%;
@@ -280,7 +280,9 @@
 .slb-popover {
   position: absolute;
   z-index: 6;
-  width: min(296px, calc(54% - 12px));
+  width: min(304px, calc(54% - 12px));
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
   background: rgb(255 255 255 / 0.96);
   backdrop-filter: blur(14px);
   border: 1px solid var(--slb-border);
@@ -379,9 +381,52 @@
   margin-top: 12px;
 }
 
+.slb-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.slb-swatch-btn {
+  appearance: none;
+  border: 1px solid var(--slb-border);
+  background: var(--slb-surface-warm);
+  color: var(--slb-text);
+  border-radius: 999px;
+  min-height: 36px;
+  padding: 5px 11px 5px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.slb-swatch-btn[aria-pressed="true"] {
+  border-color: var(--slb-accent);
+  background: var(--slb-surface);
+  box-shadow: 0 2px 8px rgb(23 22 20 / 0.08);
+}
+
+.slb-swatch-btn:focus-visible {
+  outline: 2px solid var(--slb-accent);
+  outline-offset: 2px;
+}
+
+.slb-swatch-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  border: 1px solid rgb(0 0 0 / 0.16);
+  flex-shrink: 0;
+}
+
 .slb-variant-select {
   width: 100%;
-  min-height: 38px;
+  min-height: 40px;
   padding: 6px 10px;
   border-radius: 10px;
   border: 1px solid var(--slb-border);
@@ -747,10 +792,25 @@ dialog.slb-sheet[open]:where(:not([data-closing]))::backdrop {
   }
 }
 
+@container slb (inline-size < 680px) {
+  .slb-close-btn,
+  .slb-btn-primary,
+  .slb-btn-secondary,
+  .slb-swatch-btn,
+  .slb-variant-select {
+    min-height: 44px;
+  }
+
+  .slb-close-btn {
+    min-width: 44px;
+  }
+}
+
 @media (pointer: coarse) {
   .slb-close-btn,
   .slb-btn-primary,
   .slb-btn-secondary,
+  .slb-swatch-btn,
   .slb-variant-select {
     min-height: 44px;
     min-width: 44px;

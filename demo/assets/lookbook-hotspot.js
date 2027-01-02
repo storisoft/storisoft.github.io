@@ -75,6 +75,45 @@
     });
   }
 
+  function inferSwatchColor(variant) {
+    if (variant && typeof variant.color === "string" && variant.color.trim()) {
+      return variant.color.trim();
+    }
+    const label = String((variant && variant.title) || "").toLowerCase();
+    const map = [
+      ["oat", "#e8e1d5"],
+      ["cream", "#efeae0"],
+      ["ivory", "#ede6d8"],
+      ["linen", "#d8ccba"],
+      ["sand", "#d5c7b2"],
+      ["beige", "#d6c8b4"],
+      ["white", "#f8f7f4"],
+      ["travertine", "#ddd3c2"],
+      ["limestone", "#a9a093"],
+      ["stone", "#b7b0a4"],
+      ["oak", "#c29b70"],
+      ["walnut", "#6e4e34"],
+      ["bronze", "#4a3e35"],
+      ["brass", "#b69864"],
+      ["gold", "#c5a565"],
+      ["black", "#1c1b1a"],
+      ["charcoal", "#363532"],
+      ["moss", "#4b6049"],
+      ["sage", "#8c9a87"],
+      ["green", "#3f5b49"],
+      ["terracotta", "#b66d4b"],
+      ["rust", "#a4573b"],
+      ["navy", "#24344d"],
+      ["blue", "#4b6584"],
+      ["grey", "#9b9b98"],
+      ["gray", "#9b9b98"],
+    ];
+    for (let i = 0; i < map.length; i++) {
+      if (label.includes(map[i][0])) return map[i][1];
+    }
+    return "#d8d2c7";
+  }
+
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -179,14 +218,48 @@
           addBtn.textContent = labels.soldOut;
         } else {
           addBtn.disabled = false;
-          addBtn.textContent = labels.add;
+          addBtn.textContent = selectedVariant.price
+            ? `${labels.add} · ${selectedVariant.price}`
+            : labels.add;
         }
         if (selectedVariant.price && priceTargetEl) {
           priceTargetEl.textContent = selectedVariant.price;
         }
       };
 
-      if (variants.length > 1) {
+      if (variants.length > 1 && variants.length <= 5) {
+        const swatchGroup = el("div", "slb-swatches");
+        swatchGroup.setAttribute("role", "group");
+        swatchGroup.setAttribute("aria-label", labels.option);
+        const swatchButtons = [];
+
+        variants.forEach((variant) => {
+          const btn = el("button", "slb-swatch-btn");
+          btn.type = "button";
+          btn.setAttribute(
+            "aria-pressed",
+            String(variant.id) === String(selectedVariant.id) ? "true" : "false",
+          );
+          const dot = el("span", "slb-swatch-dot");
+          dot.setAttribute("aria-hidden", "true");
+          dot.style.background = inferSwatchColor(variant);
+          btn.appendChild(dot);
+          btn.appendChild(document.createTextNode(variant.title || ""));
+          btn.addEventListener("click", () => {
+            selectedVariant = variant;
+            swatchButtons.forEach((sb, idx) => {
+              sb.setAttribute(
+                "aria-pressed",
+                String(variants[idx].id) === String(selectedVariant.id) ? "true" : "false",
+              );
+            });
+            updateAddButton();
+          });
+          swatchGroup.appendChild(btn);
+          swatchButtons.push(btn);
+        });
+        controls.appendChild(swatchGroup);
+      } else if (variants.length > 5) {
         const select = el("select", "slb-variant-select");
         select.setAttribute("aria-label", labels.option);
         variants.forEach((variant) => {
