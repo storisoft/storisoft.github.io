@@ -69,6 +69,7 @@
 .slb-stage {
   position: relative;
   width: 100%;
+  aspect-ratio: 4 / 3;
   border-radius: var(--slb-radius);
   overflow: hidden;
   background: var(--slb-surface-warm);
@@ -248,6 +249,7 @@
   position: absolute;
   left: 50%;
   bottom: calc(100% + 10px);
+  z-index: 8;
   transform: translate(-50%, 6px) scale(0.92);
   opacity: 0;
   pointer-events: none;
@@ -270,10 +272,6 @@
     opacity: 1;
     transform: translate(-50%, 0) scale(1);
   }
-}
-
-.slb-pin[data-active="true"] .slb-whisper {
-  opacity: 0;
 }
 
 /* Floating Popover (Popover Layout Mode) */
@@ -341,6 +339,15 @@
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--slb-text-muted);
+}
+
+.slb-price-compare {
+  color: var(--slb-text-muted);
+  text-decoration: line-through;
+  font-size: 0.88em;
+  opacity: 0.72;
+  margin-left: 5px;
+  font-weight: 400;
 }
 
 .slb-close-btn {
@@ -417,11 +424,41 @@
 }
 
 .slb-swatch-dot {
+  position: relative;
   width: 12px;
   height: 12px;
   border-radius: 999px;
   border: 1px solid rgb(0 0 0 / 0.16);
   flex-shrink: 0;
+}
+
+.slb-swatch-btn[data-unavailable="true"] {
+  opacity: 0.62;
+  border-style: dashed;
+  color: var(--slb-text-muted);
+}
+
+.slb-swatch-btn[data-unavailable="true"] .slb-swatch-label {
+  text-decoration: line-through;
+}
+
+.slb-swatch-btn[data-unavailable="true"] .slb-swatch-dot {
+  opacity: 0.65;
+}
+
+.slb-swatch-btn[data-unavailable="true"] .slb-swatch-dot::after {
+  content: "";
+  position: absolute;
+  inset: 50% -2px auto;
+  height: 1.5px;
+  background: currentColor;
+  transform: rotate(-45deg);
+}
+
+.slb-swatch-btn[aria-pressed="true"][data-unavailable="true"] {
+  opacity: 0.85;
+  border-style: dashed;
+  border-color: var(--slb-accent);
 }
 
 .slb-variant-select {
@@ -461,10 +498,21 @@
 }
 
 .slb-btn-primary {
-  flex: 1 1 120px;
+  flex: 1 1 170px;
+  min-width: fit-content;
   border: 1px solid var(--slb-accent);
   background: var(--slb-accent);
   color: var(--slb-accent-fg);
+}
+
+.slb-btn-label {
+  white-space: nowrap;
+}
+
+.slb-btn-price {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .slb-btn-primary[data-state="added"] {
@@ -482,7 +530,7 @@
 }
 
 .slb-btn-secondary {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   border: 1px solid var(--slb-border-strong);
   background: var(--slb-surface);
   color: var(--slb-text);
@@ -775,6 +823,12 @@ dialog.slb-sheet[open]:where(:not([data-closing]))::backdrop {
     display: none;
   }
 
+  .slb-root[data-layout="popover"] .slb-stage {
+    max-height: 70vh;
+    max-width: min(100%, calc(70vh * 4 / 3));
+    margin-inline: auto;
+  }
+
   .slb-strip {
     flex-direction: column;
     overflow-x: visible;
@@ -785,10 +839,6 @@ dialog.slb-sheet[open]:where(:not([data-closing]))::backdrop {
   .slb-strip-item {
     flex: 1 1 auto;
     width: 100%;
-  }
-
-  .slb-card-actions {
-    flex-wrap: nowrap;
   }
 }
 

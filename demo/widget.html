@@ -65,6 +65,9 @@
     background: #0f5132;
     color: #ffffff;
   }
+  body[data-preview="true"] .slb-top-nav {
+    display: none !important;
+  }
 </style></head>
 <body><nav class="slb-top-nav"><strong>Storisoft Lookbook Demo</strong><a href="./" data-active="false">Prototype Studio</a><a href="./widget.html" data-active="true">OS 2.0 Storefront Widget</a></nav>
   <main class="qa-page">
@@ -189,10 +192,11 @@
             "url": "#sofa",
             "image": "./samples/prod-sofa.jpg",
             "price": "$2,480.00",
+            "compare_at_price": "$2,850.00",
             "variant_id": "1001",
             "available": true,
             "variants": [
-              { "id": "1001", "title": "Oatmeal Bouclé · 3-Seater", "price": "$2,480.00", "available": true },
+              { "id": "1001", "title": "Oatmeal Bouclé · 3-Seater", "price": "$2,480.00", "compare_at_price": "$2,850.00", "available": true },
               { "id": "1002", "title": "Warm Linen · 3-Seater", "price": "$2,290.00", "available": true }
             ]
           },

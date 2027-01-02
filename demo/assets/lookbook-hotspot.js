@@ -114,6 +114,18 @@
     return "#d8d2c7";
   }
 
+  function renderPriceContent(container, variant) {
+    if (!container) return;
+    container.replaceChildren();
+    const price = variant && variant.price ? String(variant.price) : "";
+    if (!price) return;
+    container.appendChild(document.createTextNode(price));
+    const compare = variant && variant.compare_at_price ? String(variant.compare_at_price) : "";
+    if (compare && compare !== price) {
+      container.appendChild(el("del", "slb-price-compare", compare));
+    }
+  }
+
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -151,17 +163,73 @@
       stage.insertBefore(spotlight, stage.querySelector(".slb-pins"));
     }
 
+    const selectedVariants = items.map((item) => {
+      const variants = Array.isArray(item.variants) ? item.variants : [];
+      return (
+        variants.find((v) => v.available) ||
+        variants[0] || {
+          id: item.variant_id || "",
+          title: "",
+          price: item.price || "",
+          compare_at_price: item.compare_at_price || null,
+          available: Boolean(item.available),
+        }
+      );
+    });
+
+    const itemHashes = new Set(
+      items
+        .map((it) => (typeof it.url === "string" && it.url.startsWith("#") ? it.url : ""))
+        .filter(Boolean),
+    );
+
+    const isDemoCart = root.dataset.demoCart === "true";
+    const layoutMode = root.dataset.layout || "adaptive";
+    const useSplitRailWhenExpanded = layoutMode !== "popover" && Boolean(strip);
+    let activeIndex = null;
+    let lastActiveIndex = null;
+    let isExpanded = false;
+    const stripItems = [];
+
+    function clearStaleHash() {
+      if (typeof window === "undefined" || !window.location.hash) return;
+      if (isDemoCart || itemHashes.has(window.location.hash)) {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    }
+
+    function syncItemUI(index) {
+      const item = items[index];
+      const v = selectedVariants[index];
+      if (!item || !v) return;
+      const pinBtn = pinButtons[index];
+      if (pinBtn) {
+        const label = v.price ? `${item.title || ""} · ${v.price}` : item.title || "";
+        pinBtn.setAttribute("aria-label", label);
+        const whisper = pinBtn.querySelector(".slb-whisper");
+        if (whisper) {
+          whisper.textContent = v.price ? `${v.price} · ${item.title || ""}` : item.title || "";
+        }
+      }
+      const entry = stripItems[index];
+      if (entry && entry.priceEl) {
+        renderPriceContent(entry.priceEl, v);
+      }
+    }
+
     pinButtons.forEach((btn, idx) => {
       const item = items[idx];
+      const v = selectedVariants[idx];
       if (item && !btn.querySelector(".slb-whisper")) {
         const tag = el(
           "span",
           "slb-whisper",
-          item.price ? `${item.price} · ${item.title}` : item.title || "",
+          v && v.price ? `${v.price} · ${item.title}` : item.title || "",
         );
         tag.setAttribute("aria-hidden", "true");
         btn.appendChild(tag);
       }
+      syncItemUI(idx);
       btn.addEventListener("pointermove", (event) => {
         if (event.pointerType !== "mouse") return;
         const rect = btn.getBoundingClientRect();
@@ -187,24 +255,10 @@
       close: root.dataset.i18nClose || "Close",
     };
 
-    const isDemoCart = root.dataset.demoCart === "true";
-    const layoutMode = root.dataset.layout || "adaptive";
-    const useSplitRailWhenExpanded = layoutMode !== "popover" && Boolean(strip);
-    let activeIndex = null;
-    let isExpanded = false;
-    const stripItems = [];
-
-    function buildPurchaseControls(item, priceTargetEl, autofocusPrimary = false) {
+    function buildPurchaseControls(index, priceTargetEl, autofocusPrimary = false) {
+      const item = items[index];
       const controls = el("div", "slb-card-controls");
       const variants = Array.isArray(item.variants) ? item.variants : [];
-      let selectedVariant =
-        variants.find((v) => v.available) ||
-        variants[0] || {
-          id: item.variant_id || "",
-          title: "",
-          price: item.price || "",
-          available: Boolean(item.available),
-        };
 
       const addBtn = el("button", "slb-btn-primary");
       addBtn.type = "button";
@@ -213,18 +267,23 @@
       }
 
       const updateAddButton = () => {
-        if (!selectedVariant.available || !selectedVariant.id) {
+        const v = selectedVariants[index];
+        addBtn.replaceChildren();
+        if (!v || !v.available || !v.id) {
           addBtn.disabled = true;
           addBtn.textContent = labels.soldOut;
         } else {
           addBtn.disabled = false;
-          addBtn.textContent = selectedVariant.price
-            ? `${labels.add} · ${selectedVariant.price}`
-            : labels.add;
+          addBtn.appendChild(el("span", "slb-btn-label", labels.add));
+          if (v.price) {
+            const sep = el("span", "", "·");
+            sep.setAttribute("aria-hidden", "true");
+            addBtn.appendChild(sep);
+            addBtn.appendChild(el("span", "slb-btn-price", v.price));
+          }
         }
-        if (selectedVariant.price && priceTargetEl) {
-          priceTargetEl.textContent = selectedVariant.price;
-        }
+        renderPriceContent(priceTargetEl, v);
+        syncItemUI(index);
       };
 
       if (variants.length > 1 && variants.length <= 5) {
@@ -236,21 +295,23 @@
         variants.forEach((variant) => {
           const btn = el("button", "slb-swatch-btn");
           btn.type = "button";
-          btn.setAttribute(
-            "aria-pressed",
-            String(variant.id) === String(selectedVariant.id) ? "true" : "false",
-          );
+          const isSelected = String(variant.id) === String(selectedVariants[index].id);
+          btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+          if (!variant.available) {
+            btn.dataset.unavailable = "true";
+            btn.setAttribute("aria-label", `${variant.title || ""} (${labels.soldOut})`);
+          }
           const dot = el("span", "slb-swatch-dot");
           dot.setAttribute("aria-hidden", "true");
           dot.style.background = inferSwatchColor(variant);
           btn.appendChild(dot);
-          btn.appendChild(document.createTextNode(variant.title || ""));
+          btn.appendChild(el("span", "slb-swatch-label", variant.title || ""));
           btn.addEventListener("click", () => {
-            selectedVariant = variant;
+            selectedVariants[index] = variant;
             swatchButtons.forEach((sb, idx) => {
               sb.setAttribute(
                 "aria-pressed",
-                String(variants[idx].id) === String(selectedVariant.id) ? "true" : "false",
+                String(variants[idx].id) === String(selectedVariants[index].id) ? "true" : "false",
               );
             });
             updateAddButton();
@@ -263,15 +324,16 @@
         const select = el("select", "slb-variant-select");
         select.setAttribute("aria-label", labels.option);
         variants.forEach((variant) => {
-          const opt = el("option", "", variant.title);
+          const optText = variant.available ? variant.title : `${variant.title} (${labels.soldOut})`;
+          const opt = el("option", "", optText);
           opt.value = String(variant.id);
-          if (String(variant.id) === String(selectedVariant.id)) opt.selected = true;
+          if (String(variant.id) === String(selectedVariants[index].id)) opt.selected = true;
           select.appendChild(opt);
         });
         select.addEventListener("change", () => {
           const matched = variants.find((v) => String(v.id) === select.value);
           if (matched) {
-            selectedVariant = matched;
+            selectedVariants[index] = matched;
             updateAddButton();
           }
         });
@@ -281,7 +343,8 @@
       updateAddButton();
 
       addBtn.addEventListener("click", async () => {
-        if (!selectedVariant.id || addBtn.disabled) return;
+        const current = selectedVariants[index];
+        if (!current || !current.id || !current.available || addBtn.disabled) return;
         addBtn.disabled = true;
         addBtn.textContent = labels.adding;
 
@@ -293,7 +356,7 @@
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
-                items: [{ id: Number(selectedVariant.id), quantity: 1 }],
+                items: [{ id: Number(current.id), quantity: 1 }],
               }),
             });
             if (!res.ok) throw new Error("Cart error");
@@ -303,7 +366,7 @@
           root.dispatchEvent(
             new CustomEvent("storisoft:cart-added", {
               bubbles: true,
-              detail: { variantId: selectedVariant.id, title: item.title },
+              detail: { variantId: current.id, title: item.title },
             }),
           );
           window.setTimeout(() => {
@@ -340,7 +403,7 @@
         }
         if (showDetail) {
           const detail = el("div", "slb-strip-detail");
-          detail.appendChild(buildPurchaseControls(items[idx], entry.priceEl));
+          detail.appendChild(buildPurchaseControls(idx, entry.priceEl));
           entry.card.appendChild(detail);
           entry.detail = detail;
         }
@@ -348,7 +411,9 @@
     }
 
     function setActiveVisual(index) {
+      if (index !== null) lastActiveIndex = index;
       activeIndex = index;
+      if (index === null) clearStaleHash();
       pinButtons.forEach((btn, idx) => {
         const active = index === idx;
         btn.setAttribute("aria-expanded", active ? "true" : "false");
@@ -381,7 +446,9 @@
       });
     }
 
-    function buildProductCard(item, onClose, titleId) {
+    function buildProductCard(index, onClose, titleId) {
+      const item = items[index];
+      const v = selectedVariants[index];
       const frag = document.createDocumentFragment();
       const head = el("div", "slb-card-head");
 
@@ -397,7 +464,8 @@
       const headingTag = titleId ? "h2" : "p";
       const titleEl = el(headingTag, "slb-card-title", item.title || "");
       if (titleId) titleEl.id = titleId;
-      const priceEl = el("p", "slb-card-price", item.price || "");
+      const priceEl = el("p", "slb-card-price");
+      renderPriceContent(priceEl, v);
       info.appendChild(titleEl);
       info.appendChild(priceEl);
       head.appendChild(info);
@@ -408,7 +476,7 @@
       closeBtn.addEventListener("click", onClose);
       head.appendChild(closeBtn);
       frag.appendChild(head);
-      frag.appendChild(buildPurchaseControls(item, priceEl, Boolean(titleId)));
+      frag.appendChild(buildPurchaseControls(index, priceEl, Boolean(titleId)));
       return frag;
     }
 
@@ -455,6 +523,7 @@
       const pinBtn = pinButtons[index];
       if (!item || !pinBtn) return;
 
+      clearStaleHash();
       setActiveVisual(index);
 
       if (isExpanded) {
@@ -465,7 +534,7 @@
         }
         if (popover) {
           popover.replaceChildren(
-            buildProductCard(item, () => {
+            buildProductCard(index, () => {
               closePopover();
               setActiveVisual(null);
             }),
@@ -482,7 +551,7 @@
           const titleId = `slb-sheet-title-${root.dataset.slbId || "block"}`;
           sheetBody.replaceChildren(
             buildProductCard(
-              item,
+              index,
               () => {
                 closeSheetAnimated(sheet);
               },
@@ -542,10 +611,9 @@
 
         const meta = el("span", "slb-strip-meta");
         meta.appendChild(el("span", "slb-strip-title", item.title || ""));
-        const priceEl = el("span", "slb-strip-price", item.price || "");
-        if (item.price) {
-          meta.appendChild(priceEl);
-        }
+        const priceEl = el("span", "slb-strip-price");
+        renderPriceContent(priceEl, selectedVariants[index]);
+        meta.appendChild(priceEl);
         rowBtn.appendChild(meta);
 
         rowBtn.addEventListener("mouseenter", () => {
@@ -642,8 +710,17 @@
     }
 
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && isExpanded && popover && !popover.hidden) {
+      if (event.key !== "Escape") return;
+      const returnIdx = activeIndex !== null ? activeIndex : lastActiveIndex;
+      if (sheet && sheet.open) {
+        closeSheetAnimated(sheet);
+        setActiveVisual(null);
+        if (returnIdx !== null && pinButtons[returnIdx]) pinButtons[returnIdx].focus();
+      } else if (isExpanded && popover && !popover.hidden) {
         closePopover();
+        setActiveVisual(null);
+        if (returnIdx !== null && pinButtons[returnIdx]) pinButtons[returnIdx].focus();
+      } else if (isExpanded && activeIndex !== null) {
         setActiveVisual(null);
       }
     });

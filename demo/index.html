@@ -271,6 +271,12 @@
       transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), filter 320ms ease;
     }
 
+    .sf-stage[data-popover-stage="true"] {
+      max-height: 68vh;
+      max-width: min(100%, calc(68vh * 4 / 3));
+      margin-inline: auto;
+    }
+
     .sf-stage[data-recede="true"] {
       transform: scale(0.965);
       filter: brightness(0.92);
@@ -415,6 +421,7 @@
       position: absolute;
       left: 50%;
       bottom: calc(100% + 10px);
+      z-index: 8;
       transform: translate(-50%, 6px) scale(0.9);
       opacity: 0;
       pointer-events: none;
@@ -436,7 +443,15 @@
       opacity: 1;
       transform: translate(-50%, 0) scale(1);
     }
-    .sf-pin[data-active="true"] .sf-whisper { opacity: 0; }
+
+    .sf-price-compare {
+      color: #6e6960;
+      text-decoration: line-through;
+      font-size: 0.88em;
+      opacity: 0.72;
+      margin-left: 5px;
+      font-weight: 400;
+    }
 
     /* Side Rail */
     .sf-rail {
@@ -575,6 +590,7 @@
     }
 
     .sf-swatch-dot {
+      position: relative;
       width: 12px;
       height: 12px;
       border-radius: 999px;
@@ -582,8 +598,38 @@
       flex-shrink: 0;
     }
 
+    .sf-swatch-btn[data-unavailable="true"] {
+      opacity: 0.62;
+      border-style: dashed;
+      color: #6e6960;
+    }
+
+    .sf-swatch-btn[data-unavailable="true"] .sf-swatch-label {
+      text-decoration: line-through;
+    }
+
+    .sf-swatch-btn[data-unavailable="true"] .sf-swatch-dot {
+      opacity: 0.65;
+    }
+
+    .sf-swatch-btn[data-unavailable="true"] .sf-swatch-dot::after {
+      content: "";
+      position: absolute;
+      inset: 50% -2px auto;
+      height: 1.5px;
+      background: currentColor;
+      transform: rotate(-45deg);
+    }
+
+    .sf-swatch-btn[data-selected="true"][data-unavailable="true"] {
+      opacity: 0.85;
+      border-style: dashed;
+      border-color: #171614;
+    }
+
     .sf-btn-row {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
     }
 
@@ -608,11 +654,14 @@
     }
 
     .sf-btn-primary {
-      flex: 1 1 auto;
+      flex: 1 1 170px;
+      min-width: fit-content;
       background: #171614;
       border: 1px solid #171614;
       color: #faf9f6;
     }
+    .sf-btn-label { white-space: nowrap; }
+    .sf-btn-price { flex-shrink: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .sf-btn-primary:hover:not(:disabled) { opacity: 0.9; }
     .sf-btn-primary:active:not(:disabled) { transform: scale(0.96); }
     .sf-btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -622,6 +671,7 @@
     }
 
     .sf-btn-secondary {
+      flex: 0 1 auto;
       background: #ffffff;
       border: 1px solid var(--slb-border-strong);
       color: #171614;
@@ -831,6 +881,121 @@
       box-shadow: 0 0 0 3px rgb(245 158 11 / 0.55), 0 6px 16px rgb(16 14 10 / 0.36);
     }
 
+    /* Floating Controls Bar & Preview Mode */
+    .sf-ctrl-dock {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sf-ctrl-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      z-index: 40;
+      width: min(680px, 100%);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 20px 50px rgb(15 23 42 / 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sf-ctrl-popover[hidden] { display: none; }
+    .sf-ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .sf-ctrl-group-label {
+      width: 66px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted-foreground);
+      flex-shrink: 0;
+    }
+    .exit-preview-btn {
+      display: none;
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 10000;
+      appearance: none;
+      border: 1px solid rgb(255 255 255 / 0.25);
+      background: rgb(23 22 20 / 0.88);
+      color: #faf9f6;
+      backdrop-filter: blur(8px);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgb(0 0 0 / 0.24);
+    }
+    body[data-preview="true"] .studio-header,
+    body[data-preview="true"] .sf-ctrl-dock {
+      display: none !important;
+    }
+    body[data-preview="true"] .exit-preview-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    body[data-preview="true"] .studio-shell {
+      padding-top: 12px;
+    }
+
+    /* Admin Workspace Distinction */
+    .admin-workspace {
+      background: #eef2f6;
+      border: 1px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .admin-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .admin-banner-pill {
+      background: rgb(255 255 255 / 0.14);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .mobile-override-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #065f46;
+      background: #d1fae5;
+      border: 1px solid #6ee7b7;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
     .toast-bar {
       position: fixed;
       bottom: 22px;
@@ -896,10 +1061,14 @@
     background: #0f5132;
     color: #ffffff;
   }
+  body[data-preview="true"] .slb-top-nav {
+    display: none !important;
+  }
 </style></head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0"><nav class="slb-top-nav"><strong>Storisoft Lookbook Demo</strong><a href="./" data-active="true">Prototype Studio</a><a href="./widget.html" data-active="false">OS 2.0 Storefront Widget</a></nav>
+  <button type="button" id="exitPreviewBtn" class="exit-preview-btn">Exit Preview</button>
   <div class="studio-shell">
-    <header class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+    <header class="studio-header flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-2.5">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#0f5132] shrink-0"></span>
@@ -920,40 +1089,43 @@
 
     <!-- Storefront Panel -->
     <section id="panelStorefront" class="flex flex-col gap-3">
-      <div class="studio-card flex flex-wrap items-center gap-x-5 gap-y-2.5">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">Visual Style</span>
-          <button type="button" class="ctrl-pill" data-scene="photo" aria-pressed="true">Photo</button>
-          <button type="button" class="ctrl-pill" data-scene="illustration" aria-pressed="false">Illustration</button>
+      <div class="sf-ctrl-dock">
+        <div class="flex items-center gap-2">
+          <button type="button" id="toggleControlsBtn" class="ctrl-btn" aria-expanded="false" aria-controls="sfControlsPopover">
+            <span id="controlsSummaryText">Controls · Photo · Desktop · EN</span> ▾
+          </button>
         </div>
+        <button type="button" id="previewModeBtn" class="ctrl-btn ctrl-btn-primary" aria-pressed="false">Preview</button>
 
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">Viewport</span>
-          <button type="button" class="ctrl-pill" data-sf-vp="desktop" aria-pressed="true">Desktop</button>
-          <button type="button" class="ctrl-pill" data-sf-vp="tablet" aria-pressed="false">Tablet 840</button>
-          <button type="button" class="ctrl-pill" data-sf-vp="mobile" aria-pressed="false">Mobile 390</button>
-          <button type="button" class="ctrl-pill" data-sf-vp="foldable" aria-pressed="false">Foldable 320</button>
-        </div>
+        <div id="sfControlsPopover" class="sf-ctrl-popover" hidden>
+          <div class="sf-ctrl-group">
+            <span class="sf-ctrl-group-label">Screen</span>
+            <button type="button" class="ctrl-pill" data-sf-vp="desktop" aria-pressed="true">Desktop</button>
+            <button type="button" class="ctrl-pill" data-sf-vp="tablet" aria-pressed="false">Tablet 840</button>
+            <button type="button" class="ctrl-pill" data-sf-vp="mobile" aria-pressed="false">Mobile 390</button>
+            <button type="button" class="ctrl-pill" data-sf-vp="foldable" aria-pressed="false">Foldable 320</button>
+            <span class="w-px h-4 bg-[var(--border)] mx-1"></span>
+            <button type="button" class="ctrl-pill" data-sf-layout="adaptive" aria-pressed="true">Split Rail</button>
+            <button type="button" class="ctrl-pill" data-sf-layout="popover" aria-pressed="false">Floating Popover</button>
+            <span class="w-px h-4 bg-[var(--border)] mx-1"></span>
+            <button type="button" class="ctrl-pill" data-sf-pin="pulse_dot" aria-pressed="true">Pulse</button>
+            <button type="button" class="ctrl-pill" data-sf-pin="numbered" aria-pressed="false">Number</button>
+            <button type="button" class="ctrl-pill" data-sf-pin="minimal_ring" aria-pressed="false">Ring</button>
+          </div>
 
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">Layout</span>
-          <button type="button" class="ctrl-pill" data-sf-layout="adaptive" aria-pressed="true">Split Rail</button>
-          <button type="button" class="ctrl-pill" data-sf-layout="popover" aria-pressed="false">Floating Popover</button>
-        </div>
+          <div class="sf-ctrl-group">
+            <span class="sf-ctrl-group-label">Style</span>
+            <button type="button" class="ctrl-pill" data-scene="photo" aria-pressed="true">Photo</button>
+            <button type="button" class="ctrl-pill" data-scene="illustration" aria-pressed="false">Illustration</button>
+          </div>
 
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">Pin</span>
-          <button type="button" class="ctrl-pill" data-sf-pin="pulse_dot" aria-pressed="true">Pulse</button>
-          <button type="button" class="ctrl-pill" data-sf-pin="numbered" aria-pressed="false">Number</button>
-          <button type="button" class="ctrl-pill" data-sf-pin="minimal_ring" aria-pressed="false">Ring</button>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">i18n</span>
-          <button type="button" class="ctrl-pill" data-lang="en" aria-pressed="true">EN</button>
-          <button type="button" class="ctrl-pill" data-lang="de" aria-pressed="false">DE</button>
-          <button type="button" class="ctrl-pill" data-lang="fr" aria-pressed="false">FR</button>
-          <button type="button" class="ctrl-pill" data-lang="ja" aria-pressed="false">JA</button>
+          <div class="sf-ctrl-group">
+            <span class="sf-ctrl-group-label">Language</span>
+            <button type="button" class="ctrl-pill" data-lang="en" aria-pressed="true">EN</button>
+            <button type="button" class="ctrl-pill" data-lang="de" aria-pressed="false">DE</button>
+            <button type="button" class="ctrl-pill" data-lang="fr" aria-pressed="false">FR</button>
+            <button type="button" class="ctrl-pill" data-lang="ja" aria-pressed="false">JA</button>
+          </div>
         </div>
       </div>
 
@@ -963,7 +1135,11 @@
     </section>
 
     <!-- Admin Editor Panel -->
-    <section id="panelAdmin" class="hidden flex-col gap-3">
+    <section id="panelAdmin" class="hidden flex-col gap-3 admin-workspace">
+      <div class="admin-banner">
+        <span>상점주 편집 모드 · Merchant Admin Editor</span>
+        <span class="admin-banner-pill">변경 사항은 Storefront에 즉시 반영됩니다</span>
+      </div>
       <div class="studio-card flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
           <div class="flex flex-wrap items-center gap-1.5">
@@ -1071,7 +1247,7 @@
           short: "Bouclé Sofa",
           image: "./samples/prod-sofa.jpg",
           variants: [
-            { id: "1001", title: "Oatmeal Bouclé", color: "#e8e1d5", price: "$2,480", available: true },
+            { id: "1001", title: "Oatmeal Bouclé", color: "#e8e1d5", price: "$2,480", compare_at_price: "$2,850", available: true },
             { id: "1002", title: "Warm Sand Linen", color: "#d5c7b2", price: "$2,290", available: true },
           ],
         },
@@ -1095,7 +1271,31 @@
             { id: "3002", title: "Aged Brass", color: "#b69864", price: "$580", available: false },
           ],
         },
+        {
+          id: "vessel",
+          title: "Sculptural Ceramic Vessel",
+          short: "Ceramic Vessel",
+          image: "./samples/prod-table.jpg",
+          variants: [
+            { id: "4001", title: "Default", color: "#d8d2c7", price: "$185", compare_at_price: "$220", available: true },
+          ],
+        },
       ];
+
+      const DEFAULT_PINS_BY_SCENE = {
+        photo: [
+          { productId: "sofa", dx: 34, dy: 63, mx: 28, my: 62 },
+          { productId: "table", dx: 59, dy: 78, mx: 57, my: 80 },
+          { productId: "lamp", dx: 68, dy: 30, mx: 71, my: 29 },
+        ],
+        illustration: [
+          { productId: "sofa", dx: 31, dy: 68, mx: 27, my: 68 },
+          { productId: "table", dx: 58, dy: 74, mx: 57, my: 75 },
+          { productId: "lamp", dx: 69, dy: 27, mx: 71, my: 26 },
+        ],
+      };
+
+      const clonePins = (src) => src.map((p) => ({ ...p }));
 
       const state = {
         tab: "storefront",
@@ -1104,6 +1304,8 @@
         sfPin: "pulse_dot",
         scene: "photo",
         lang: "en",
+        controlsOpen: false,
+        previewMode: false,
         activeIdx: 0,
         sheetOpen: true,
         cart: 0,
@@ -1113,18 +1315,56 @@
         dragging: null,
         selectedVars: {},
         pinsByScene: {
-          photo: [
-            { productId: "sofa", dx: 34, dy: 63, mx: 28, my: 62 },
-            { productId: "table", dx: 59, dy: 78, mx: 57, my: 80 },
-            { productId: "lamp", dx: 68, dy: 30, mx: 71, my: 29 },
-          ],
-          illustration: [
-            { productId: "sofa", dx: 31, dy: 68, mx: 27, my: 68 },
-            { productId: "table", dx: 58, dy: 74, mx: 57, my: 75 },
-            { productId: "lamp", dx: 69, dy: 27, mx: 71, my: 26 },
-          ],
+          photo: clonePins(DEFAULT_PINS_BY_SCENE.photo),
+          illustration: clonePins(DEFAULT_PINS_BY_SCENE.illustration),
         },
       };
+
+      function clearStaleHash() {
+        if (window.location.hash) {
+          window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        }
+      }
+
+      function renderPriceContent(container, variant) {
+        if (!container) return;
+        container.replaceChildren();
+        container.appendChild(document.createTextNode(variant.price));
+        if (variant.compare_at_price && variant.compare_at_price !== variant.price) {
+          const del = document.createElement("del");
+          del.className = "sf-price-compare";
+          del.textContent = variant.compare_at_price;
+          container.appendChild(del);
+        }
+      }
+
+      function updateControlsSummary() {
+        const el = document.getElementById("controlsSummaryText");
+        if (!el) return;
+        const styleLbl = state.scene === "photo" ? "Photo" : "Illustration";
+        const vpMap = { desktop: "Desktop", tablet: "Tablet", mobile: "Mobile", foldable: "Foldable" };
+        el.textContent = `Controls · ${styleLbl} · ${vpMap[state.sfVp] || state.sfVp} · ${state.lang.toUpperCase()}`;
+      }
+
+      function setControlsOpen(open) {
+        state.controlsOpen = Boolean(open);
+        const pop = document.getElementById("sfControlsPopover");
+        const btn = document.getElementById("toggleControlsBtn");
+        if (pop) pop.hidden = !state.controlsOpen;
+        if (btn) btn.setAttribute("aria-expanded", String(state.controlsOpen));
+      }
+
+      function setPreviewMode(enabled) {
+        state.previewMode = Boolean(enabled);
+        if (state.previewMode) {
+          document.body.dataset.preview = "true";
+          setControlsOpen(false);
+        } else {
+          delete document.body.dataset.preview;
+        }
+        const btn = document.getElementById("previewModeBtn");
+        if (btn) btn.setAttribute("aria-pressed", String(state.previewMode));
+      }
 
       const toastBar = document.getElementById("toastBar");
       const cartBadge = document.getElementById("studioCartBadge");
@@ -1178,6 +1418,18 @@
         }, 560);
       }
 
+      function syncProductDisplays(prod) {
+        const cur = getVar(prod);
+        document.querySelectorAll(`[data-product-id="${prod.id}"].sf-pin`).forEach((pinEl) => {
+          pinEl.setAttribute("aria-label", `${prod.title} · ${cur.price}`);
+          const whisper = pinEl.querySelector(".sf-whisper");
+          if (whisper) whisper.textContent = `${cur.price} · ${prod.short}`;
+        });
+        document.querySelectorAll(`[data-price-for="${prod.id}"]`).forEach((el) => {
+          renderPriceContent(el, cur);
+        });
+      }
+
       function buildPurchaseControls(prod, priceEl) {
         const dict = I18N[state.lang];
         const wrap = document.createElement("div");
@@ -1189,12 +1441,27 @@
         cta.className = "sf-btn-primary";
         const sync = () => {
           delete cta.dataset.state;
+          cta.replaceChildren();
           cta.disabled = !cur.available;
-          cta.textContent = cur.available ? `${dict.add} · ${cur.price}` : dict.soldOut;
-          if (priceEl) priceEl.textContent = cur.price;
+          if (!cur.available) {
+            cta.textContent = dict.soldOut;
+          } else {
+            const lbl = document.createElement("span");
+            lbl.className = "sf-btn-label";
+            lbl.textContent = dict.add;
+            const sep = document.createElement("span");
+            sep.setAttribute("aria-hidden", "true");
+            sep.textContent = "·";
+            const prc = document.createElement("span");
+            prc.className = "sf-btn-price";
+            prc.textContent = cur.price;
+            cta.append(lbl, sep, prc);
+          }
+          if (priceEl) renderPriceContent(priceEl, cur);
+          syncProductDisplays(prod);
         };
 
-        if (prod.variants.length > 0) {
+        if (prod.variants.length > 1) {
           const swRow = document.createElement("div");
           swRow.className = "sf-swatches";
           prod.variants.forEach((v) => {
@@ -1202,10 +1469,18 @@
             sb.type = "button";
             sb.className = "sf-swatch-btn";
             sb.dataset.selected = String(v.id === cur.id);
+            if (!v.available) {
+              sb.dataset.unavailable = "true";
+              sb.setAttribute("aria-label", `${v.title} (${dict.soldOut})`);
+            }
             const dot = document.createElement("span");
             dot.className = "sf-swatch-dot";
+            dot.setAttribute("aria-hidden", "true");
             dot.style.background = v.color;
-            sb.append(dot, document.createTextNode(v.title));
+            const lbl = document.createElement("span");
+            lbl.className = "sf-swatch-label";
+            lbl.textContent = v.title;
+            sb.append(dot, lbl);
             sb.addEventListener("click", () => {
               state.selectedVars[prod.id] = v.id;
               cur = v;
@@ -1287,12 +1562,17 @@
 
         const stage = document.createElement("div");
         stage.className = "sf-stage";
+        if (!compact && !useSplit) {
+          stage.dataset.popoverStage = "true";
+        }
         if (compact && state.sheetOpen && state.activeIdx !== null) {
           stage.dataset.recede = "true";
         }
 
         const img = document.createElement("img");
         img.className = "sf-stage-img";
+        img.width = 1200;
+        img.height = 900;
         img.decoding = "sync";
         img.src = sceneMeta.url;
         img.alt = dict.heading;
@@ -1314,10 +1594,11 @@
           const b = document.createElement("button");
           b.type = "button";
           b.className = "sf-pin";
+          b.dataset.productId = prod.id;
           b.dataset.active = state.activeIdx === idx ? "true" : "false";
           b.style.setProperty("--x", `${compact ? pin.mx : pin.dx}%`);
           b.style.setProperty("--y", `${compact ? pin.my : pin.dy}%`);
-          b.setAttribute("aria-label", `Pin ${idx + 1}: ${prod.title}`);
+          b.setAttribute("aria-label", `${prod.title} · ${cur.price}`);
 
           const dot = document.createElement("span");
           dot.className = "sf-pin-dot";
@@ -1345,6 +1626,7 @@
           }
 
           b.addEventListener("click", () => {
+            clearStaleHash();
             if (state.activeIdx === idx && (!compact || state.sheetOpen)) {
               state.activeIdx = null;
               state.sheetOpen = false;
@@ -1352,17 +1634,7 @@
               state.activeIdx = idx;
               state.sheetOpen = true;
             }
-            // Preload secondary hero scene and product images to eliminate first-switch flicker
-      [
-        SCENES.photo.url,
-        SCENES.illustration.url,
-        ...CATALOG.map((c) => c.image),
-      ].forEach((src) => {
-        const pre = new Image();
-        pre.src = src;
-      });
-
-      renderStorefront();
+            renderStorefront();
           });
           stage.appendChild(b);
         });
@@ -1389,15 +1661,16 @@
           t.style.cssText = "font-size:14px;font-weight:600;color:#171614;line-height:1.25;";
           t.textContent = prod.title;
           const p = document.createElement("div");
+          p.dataset.priceFor = prod.id;
           p.style.cssText = "font-size:13px;color:#6e6960;margin-top:3px;font-variant-numeric:tabular-nums;";
-          p.textContent = cur.price;
+          renderPriceContent(p, cur);
           info.append(t, p);
           const cls = document.createElement("button");
           cls.type = "button";
           cls.className = "sf-close";
           cls.setAttribute("aria-label", dict.close);
           cls.textContent = "×";
-          cls.addEventListener("click", () => { state.activeIdx = null; renderStorefront(); });
+          cls.addEventListener("click", () => { clearStaleHash(); state.activeIdx = null; renderStorefront(); });
           head.append(th, info, cls);
           pop.append(head, buildPurchaseControls(prod, p));
           stage.appendChild(pop);
@@ -1459,23 +1732,15 @@
             t.style.cssText = "font-size:13.5px;font-weight:600;color:#171614;line-height:1.25;";
             t.textContent = prod.title;
             const p = document.createElement("div");
+            p.dataset.priceFor = prod.id;
             p.style.cssText = "font-size:12.5px;color:#6e6960;margin-top:3px;font-variant-numeric:tabular-nums;";
-            p.textContent = cur.price;
+            renderPriceContent(p, cur);
             meta.append(idxTag, t, p);
             rowBtn.append(th, meta);
             rowBtn.addEventListener("click", () => {
+              clearStaleHash();
               state.activeIdx = state.activeIdx === idx ? null : idx;
-              // Preload secondary hero scene and product images to eliminate first-switch flicker
-      [
-        SCENES.photo.url,
-        SCENES.illustration.url,
-        ...CATALOG.map((c) => c.image),
-      ].forEach((src) => {
-        const pre = new Image();
-        pre.src = src;
-      });
-
-      renderStorefront();
+              renderStorefront();
             });
             card.appendChild(rowBtn);
 
@@ -1519,24 +1784,16 @@
               t.style.cssText = "font-size:13px;font-weight:600;color:#171614;line-height:1.25;";
               t.textContent = prod.title;
               const p = document.createElement("div");
+              p.dataset.priceFor = prod.id;
               p.style.cssText = "font-size:12px;color:#6e6960;margin-top:2px;font-variant-numeric:tabular-nums;";
-              p.textContent = cur.price;
+              renderPriceContent(p, cur);
               meta.append(t, p);
               btn.append(th, meta);
               btn.addEventListener("click", () => {
+                clearStaleHash();
                 state.activeIdx = idx;
                 state.sheetOpen = true;
-                // Preload secondary hero scene and product images to eliminate first-switch flicker
-      [
-        SCENES.photo.url,
-        SCENES.illustration.url,
-        ...CATALOG.map((c) => c.image),
-      ].forEach((src) => {
-        const pre = new Image();
-        pre.src = src;
-      });
-
-      renderStorefront();
+                renderStorefront();
               });
               strip.appendChild(btn);
             });
@@ -1547,7 +1804,7 @@
               const cur = getVar(prod);
               const scrim = document.createElement("div");
               scrim.className = "sf-scrim";
-              scrim.addEventListener("click", () => { state.sheetOpen = false; renderStorefront(); });
+              scrim.addEventListener("click", () => { clearStaleHash(); state.sheetOpen = false; renderStorefront(); });
               screen.appendChild(scrim);
 
               const sheet = document.createElement("div");
@@ -1567,15 +1824,16 @@
               t.style.cssText = "font-size:14.5px;font-weight:600;color:#171614;line-height:1.25;";
               t.textContent = prod.title;
               const p = document.createElement("div");
+              p.dataset.priceFor = prod.id;
               p.style.cssText = "font-size:13px;color:#6e6960;margin-top:3px;font-variant-numeric:tabular-nums;";
-              p.textContent = cur.price;
+              renderPriceContent(p, cur);
               info.append(t, p);
               const cls = document.createElement("button");
               cls.type = "button";
               cls.className = "sf-close";
               cls.setAttribute("aria-label", dict.close);
               cls.textContent = "×";
-              cls.addEventListener("click", () => { state.sheetOpen = false; renderStorefront(); });
+              cls.addEventListener("click", () => { clearStaleHash(); state.sheetOpen = false; renderStorefront(); });
               head.append(th, info, cls);
               sheet.append(head, buildPurchaseControls(prod, p));
               screen.appendChild(sheet);
@@ -1698,21 +1956,56 @@
         }
 
         const prod = getProd(selPin.productId);
+        const isMobileDiff =
+          Math.abs(selPin.dx - selPin.mx) > 0.1 || Math.abs(selPin.dy - selPin.my) > 0.1;
         const head = document.createElement("div");
-        head.className = "flex items-center justify-between gap-2";
+        head.className = "flex flex-wrap items-center justify-between gap-2";
+        const titleWrap = document.createElement("div");
+        titleWrap.className = "flex flex-wrap items-center gap-2";
         const title = document.createElement("h2");
         title.className = "text-sm font-bold m-0";
         title.textContent = `Pin #${state.adSelected + 1}`;
+        titleWrap.appendChild(title);
+        if (isMobileDiff) {
+          const badge = document.createElement("span");
+          badge.className = "mobile-override-badge";
+          badge.textContent = "모바일 별도 설정됨";
+          titleWrap.appendChild(badge);
+        }
+
+        const btnGroup = document.createElement("div");
+        btnGroup.className = "flex items-center gap-1.5";
+        const resetBtn = document.createElement("button");
+        resetBtn.type = "button";
+        resetBtn.className = "ctrl-btn";
+        resetBtn.textContent = "초기화";
+        resetBtn.addEventListener("click", () => {
+          const defaults = DEFAULT_PINS_BY_SCENE[state.scene];
+          if (defaults && defaults[state.adSelected]) {
+            const def = defaults[state.adSelected];
+            selPin.dx = def.dx;
+            selPin.dy = def.dy;
+            selPin.mx = def.mx;
+            selPin.my = def.my;
+            toast(`Pin #${state.adSelected + 1} 기본 좌표로 초기화됨`);
+          } else {
+            selPin.mx = selPin.dx;
+            selPin.my = selPin.dy;
+            toast(`Pin #${state.adSelected + 1} 모바일 좌표를 데스크톱과 동일하게 초기화됨`);
+          }
+          renderAdmin();
+        });
         const rm = document.createElement("button");
         rm.type = "button";
         rm.className = "ctrl-btn ctrl-btn-danger";
-        rm.textContent = "Remove";
+        rm.textContent = "삭제";
         rm.addEventListener("click", () => {
           pins.splice(state.adSelected, 1);
           state.adSelected = pins.length > 0 ? 0 : null;
           renderAdmin();
         });
-        head.append(title, rm);
+        btnGroup.append(resetBtn, rm);
+        head.append(titleWrap, btnGroup);
         insp.appendChild(head);
 
         const prodPreview = document.createElement("div");
@@ -1784,11 +2077,16 @@
       function switchTab(next) {
         state.tab = next;
         const sf = next === "storefront";
+        if (!sf) {
+          setPreviewMode(false);
+          setControlsOpen(false);
+        }
         document.getElementById("tabStorefront").setAttribute("aria-selected", String(sf));
         document.getElementById("tabAdmin").setAttribute("aria-selected", String(!sf));
         document.getElementById("panelStorefront").classList.toggle("hidden", !sf);
         document.getElementById("panelAdmin").classList.toggle("hidden", sf);
         document.getElementById("panelAdmin").classList.toggle("flex", !sf);
+        if (cartBadge) cartBadge.classList.toggle("hidden", !sf);
         if (sf) renderStorefront();
         else renderAdmin();
       }
@@ -1796,23 +2094,56 @@
       document.getElementById("tabStorefront").onclick = () => switchTab("storefront");
       document.getElementById("tabAdmin").onclick = () => switchTab("admin");
 
+      document.getElementById("toggleControlsBtn").onclick = (e) => {
+        e.stopPropagation();
+        setControlsOpen(!state.controlsOpen);
+      };
+
+      document.getElementById("previewModeBtn").onclick = () => setPreviewMode(true);
+      document.getElementById("exitPreviewBtn").onclick = () => setPreviewMode(false);
+
+      document.addEventListener("click", (e) => {
+        if (!state.controlsOpen) return;
+        const dock = document.querySelector(".sf-ctrl-dock");
+        if (dock && !dock.contains(e.target)) {
+          setControlsOpen(false);
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        if (state.controlsOpen) {
+          setControlsOpen(false);
+          return;
+        }
+        const compact = state.sfVp === "mobile" || state.sfVp === "foldable";
+        if (state.tab === "storefront") {
+          if (compact && state.sheetOpen) {
+            clearStaleHash();
+            state.sheetOpen = false;
+            renderStorefront();
+            return;
+          }
+          if (!compact && state.sfLayout === "popover" && state.activeIdx !== null) {
+            clearStaleHash();
+            state.activeIdx = null;
+            renderStorefront();
+            return;
+          }
+        }
+        if (state.previewMode) {
+          setPreviewMode(false);
+        }
+      });
+
       document.querySelectorAll("[data-sf-vp]").forEach((btn) => {
         btn.onclick = () => {
           state.sfVp = btn.dataset.sfVp;
           if (state.activeIdx === null && getPins().length > 0) state.activeIdx = 0;
           state.sheetOpen = state.sfVp === "mobile" || state.sfVp === "foldable";
           document.querySelectorAll("[data-sf-vp]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-          // Preload secondary hero scene and product images to eliminate first-switch flicker
-      [
-        SCENES.photo.url,
-        SCENES.illustration.url,
-        ...CATALOG.map((c) => c.image),
-      ].forEach((src) => {
-        const pre = new Image();
-        pre.src = src;
-      });
-
-      renderStorefront();
+          updateControlsSummary();
+          renderStorefront();
         };
       });
 
@@ -1820,17 +2151,8 @@
         btn.onclick = () => {
           state.sfLayout = btn.dataset.sfLayout;
           document.querySelectorAll("[data-sf-layout]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-          // Preload secondary hero scene and product images to eliminate first-switch flicker
-      [
-        SCENES.photo.url,
-        SCENES.illustration.url,
-        ...CATALOG.map((c) => c.image),
-      ].forEach((src) => {
-        const pre = new Image();
-        pre.src = src;
-      });
-
-      renderStorefront();
+          updateControlsSummary();
+          renderStorefront();
         };
       });
 
@@ -1838,17 +2160,8 @@
         btn.onclick = () => {
           state.sfPin = btn.dataset.sfPin;
           document.querySelectorAll("[data-sf-pin]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-          // Preload secondary hero scene and product images to eliminate first-switch flicker
-      [
-        SCENES.photo.url,
-        SCENES.illustration.url,
-        ...CATALOG.map((c) => c.image),
-      ].forEach((src) => {
-        const pre = new Image();
-        pre.src = src;
-      });
-
-      renderStorefront();
+          updateControlsSummary();
+          renderStorefront();
         };
       });
 
@@ -1860,6 +2173,7 @@
           document.querySelectorAll("[data-scene]").forEach((b) => {
             b.setAttribute("aria-pressed", String(b.dataset.scene === state.scene));
           });
+          updateControlsSummary();
           if (state.tab === "storefront") renderStorefront();
           else renderAdmin();
         };
@@ -1869,17 +2183,8 @@
         btn.onclick = () => {
           state.lang = btn.dataset.lang;
           document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-          // Preload secondary hero scene and product images to eliminate first-switch flicker
-      [
-        SCENES.photo.url,
-        SCENES.illustration.url,
-        ...CATALOG.map((c) => c.image),
-      ].forEach((src) => {
-        const pre = new Image();
-        pre.src = src;
-      });
-
-      renderStorefront();
+          updateControlsSummary();
+          renderStorefront();
         };
       });
 
@@ -1912,6 +2217,7 @@
         pre.src = src;
       });
 
+      updateControlsSummary();
       renderStorefront();
     })();
   </script>
